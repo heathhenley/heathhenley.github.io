@@ -23,7 +23,7 @@ const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, categories, date, hideDate, tags, bluesky_id } = post.data;
 const sections = headings.some((h) => h.depth <= 2)
-  ? headings.filter((h) => h.depth <= 2)
+  ? headings.filter((h) => h.depth <= 3)
   : headings;
 const minutes = Math.max(1, Math.ceil((post.body ?? '').trim().split(/\s+/).length / 220));
 ---
