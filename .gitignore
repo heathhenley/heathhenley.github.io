@@ -1,3 +1,5 @@
 .obsidian
 .vscode
 .hugo*.lock
+/public/
+.amp/portals/
