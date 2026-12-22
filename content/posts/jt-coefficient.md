@@ -7,7 +7,6 @@ description: "Exploring the Joule-Thomson coefficient and the Joule-Thomson effe
 tags: ["thermodynamics", "statistical mechanics", "physics", "chemical engineering"]
 categories: ["thermodynamics", "statistical mechanics", "physics", "chemical engineering"]
 keywords: ["thermodynamics", "statistical mechanics", "physics", "chemical engineering", "Joule-Thomson effect", "Joule-Thomson coefficient", "Joule-Thomson expansion", "Joule-Thomson inversion temperature"]
-mathjax: true
 ---
 
 TL;DR - "real" gases heat up or cool down when they are throttled through a
@@ -244,7 +243,7 @@ written - it looks more complicated but the derivatives are easier to compute.
 So  $\mu_{JT}$ we end up with:
 
 $$
-\mu_{JT}C_p = T\frac{\left(\frac{\partial P}{\partial T} \right)\_{V}}{\left(\frac{\partial P}{\partial V}\right)\_{T}} - V
+\mu_{JT}C_p = T\frac{\left(\frac{\partial P}{\partial T} \right)_{V}}{\left(\frac{\partial P}{\partial V}\right)_{T}} - V
 $$
 
 Which, after differentiating the virial expansion, plugging in, and rearranging,

@@ -2,7 +2,6 @@
 title: "Triplet Counting Algorithmic Puzzle"
 date: 2020-04-15T21:05:24-04:00
 draft: false
-mathjax: true
 tags: ["programming puzzles", "algorithms"]
 categories: ["software development"]
 keywords: ["python", "python3", "algorithms", "hash table", "hackerrank"]
@@ -33,9 +32,9 @@ both `[1, 2, 4]` this time (using the first 2 and then the second 2).
 
 The following constraints are given:
 
-- `$ 1 \le n \le 10^{5} $`
-- `$ 1 \le r \le 10^{9} $`
-- `$ 1 \le arr[i] \le 10^{9} $`
+- $1 \le n \le 10^{5}$
+- $1 \le r \le 10^{9}$
+- $1 \le arr[i] \le 10^{9}$
 
 Note `n`, the size of the array, can be quite large here so we could run into some
 problems with an inefficient approach.

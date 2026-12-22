@@ -91,7 +91,7 @@ an amount pretty similar to what we expected.
 
 ![investment value final results](/sf_mc/sims_final_values.png)
 
-But there is a lot of variation simulation to simulation - sometimes we end up with a lot more (~$1M), sometimes a lot less ($230k)... All
+But there is a lot of variation simulation to simulation - sometimes we end up with a lot more (~\$1M), sometimes a lot less (\$230k)... All
 based on our luck! Here's a histogram of the results:
 
 ![Histogram of Monte Carlo Results](/sf_mc/investment_hist_100.png)

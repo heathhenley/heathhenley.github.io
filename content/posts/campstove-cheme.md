@@ -7,7 +7,6 @@ description: "A simplified but not too simplified model for the temperature drop
 tags: ["python", "numerical methods", "heat and mass transfer", "camping", "thermodynamics"]
 categories: ["python", "numerical methods", "heat and mass transfer", "camping", "thermodynamics"]
 keywords: ["python", "numerical methods", "heat and mass transfer", "camping", "thermodynamics"]
-mathjax: true
 ---
 
 TL;DR: In a recent camping trip we noticed just how cold our propane tank was

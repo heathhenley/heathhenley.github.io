@@ -4,7 +4,6 @@ date: 2021-03-14T21:17:10-04:00
 draft: false
 tags: ["python3", "python", "random sampling", "pi day", "matplotlib"]
 keywords: ["python3", "python", "random sampling", "matplotlib"]
-mathjax: true
 description: "A fun example of using random sampling to compute pi in python, plotting with matplotlib. All the code is available on GitHub and in a Jupyter notebook."
 ---
 In celebration of pi-day, let's look at a method of computing pi using
@@ -31,21 +30,25 @@ looks like this:
 
 ![Square with circle inscribed](/pi/pi_0_darts.png)
 
-We know what the area of the square is `$A_s = H^2$` (where `$H$` is the height
+We know what the area of the square is $A_s = H^2$ (where $H$ is the height
 and width of the square). As the circle is inscribed in the square, the
-diameter, `$D$`, is `$D = H = 2 * radius$`. 
+diameter, $D$, is $D = H = 2 * radius$.
 
-The area of the circle is of course `$ A_c = \pi r^2 $`.
+The area of the circle is of course $A_c = \pi r^2$.
 
 We can assume that if we randomly throw darts at this "dart board" that the
 probability the dart hits within the circle is related to the ratio of the area
 of the circle to the square. So that,
 
-$$ \frac{P(C)}{P(S)} = \frac{A\_c}{A\_s} = \frac{\pi r^2}{(H^2)} = \frac{\pi r^2}{4r^2} $$
+$$
+\frac{P(C)}{P(S)} = \frac{A_c}{A_s} = \frac{\pi r^2}{(H^2)} = \frac{\pi r^2}{4r^2}
+$$
 
 If we rearrange for $\pi$, we can see that: 
 
-$$ \pi = 4 * \frac{P(C)}{P(S)} $$
+$$
+\pi = 4 * \frac{P(C)}{P(S)}
+$$
 
 We can use this result as the basis of our simulation.
 

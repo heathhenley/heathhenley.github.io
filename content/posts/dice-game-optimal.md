@@ -2,7 +2,6 @@
 title: "Random dice game - sims and DP solution"
 date: 2025-03-18T19:07:23-04:00
 draft: false
-mathjax: true
 metathumbnail: "/dice/thumb.png"
 description: Simple simulations and the optimal strategy (worked out using tabulation) for a random dice game I saw on social media with no satisfying solutions. Starting with a 20 sided die (d20) on 1 - you have n rounds to play. In each round, you decide whether to take a number of dollars equal to the number on the die, or reroll. What is the best strategy (to win the most money)?
 tags:
@@ -39,7 +38,7 @@ In the case where the number of rounds is $100$, the top two most common solutio
 
 They both sort of made sense. In the first case - you are likely to get a 20 in
 20 rolls on average, so if you assume that you need to waste 20 rolls making no
-money, you'll still have 80 rolls on average left to rake in $ 80 * 20 = \\$1600 $. So you're sort of investing up front to make the max during the later
+money, you'll still have 80 rolls on average left to rake in $80 * 20 =$ \$1600. So you're sort of investing up front to make the max during the later
 rounds.
 
 The reasoning for the second case is that once you get an 11 or greater - you're
@@ -47,7 +46,7 @@ more likely to decrease the value on the die with the next roll than increase
 it, so you should take the money and run. On average, you'll get an 11 or
 greater in 2 rolls, leaving you with 98 rolls to reap your winnings. Sometimes
 you'll be lucky and have a 20 for those 98 rolls - but other times you'll be
-stuck with 11 - the average is $15.5$. So you'll end up with $ 98 * 15.5 = \\$1519 $
+stuck with 11 - the average is $15.5$. So you'll end up with $98 * 15.5 =$ \$1519
 on average with this strategy.
 
 What was bothering me though was no one in the comments mentioned how the best
@@ -60,11 +59,11 @@ rerolling won't help you.
 
 If $n = 2$, the best strategy is to roll once, here's what could possibly happen:
 
-- If you roll a 1 - you'll get a dollar, bummer because you could have had \\$2 if you stuck with it last round, chances of this happening are 1/20
-- If you roll a 2 - you'll get \\$2, chances of this happening are 1/20, and kind of the same boat as if you had stuck with your 1 last round
-- Otherwise, you're making money - if you roll a 3-20, you'll get between \\$3 and \\$20, each of those have a 18/20 chance of coming up
+- If you roll a 1 - you'll get a dollar, bummer because you could have had \$2 if you stuck with it last round, chances of this happening are 1/20
+- If you roll a 2 - you'll get \$2, chances of this happening are 1/20, and kind of the same boat as if you had stuck with your 1 last round
+- Otherwise, you're making money - if you roll a 3-20, you'll get between \$3 and \$20, each of those have a 18/20 chance of coming up
 
-So you roll once with n = 2, you'll end up with \\$10.50 on average (average roll
+So you roll once with n = 2, you'll end up with \$10.50 on average (average roll
 of a d20 is 10.5), and only 1/20 times will you be angry at yourself for not
 sticking with your dollar on the first round.
 
@@ -270,7 +269,6 @@ I'm still wondering if there's a closed form solution for the optimal strategy,
 but my math is a little rusty so I haven't been able to work it out yet.
 
 If you see a different solution please let me know!
-
 
 
 

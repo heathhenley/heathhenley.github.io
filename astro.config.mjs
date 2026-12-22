@@ -1,5 +1,7 @@
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import { visit } from 'unist-util-visit';
 
 // Preserve Hugo's video embed and keep links to other posts inside the preview.
@@ -35,7 +37,12 @@ export default defineConfig({
     allowedHosts: process.env.PUBLIC_URL ? [new URL(process.env.PUBLIC_URL).hostname] : [],
   },
   markdown: {
-    processor: unified({ remarkPlugins: [blogMarkdown], smartypants: { dashes: 'oldschool' } }),
+    processor: unified({
+      remarkPlugins: [blogMarkdown, remarkMath],
+      rehypePlugins: [[rehypeKatex, { output: 'mathml' }]],
+      smartypants: { dashes: 'oldschool' },
+    }),
+    syntaxHighlight: { type: 'shiki', excludeLangs: ['math'] },
     shikiConfig: { theme: 'dracula', langAlias: { cmd: 'bat' } },
   },
 });

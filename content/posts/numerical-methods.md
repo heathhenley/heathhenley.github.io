@@ -3,7 +3,6 @@ title: "Notes: Gradient Descent, Newton-Raphson, Lagrange Multipliers"
 date: 2024-05-26T00:15:12-04:00
 draft: false
 metathumbnail: /optimize/gx_constrained.png
-mathjax: true
 description: A quick 'non-mathematical' introduction to the most basic forms of gradient descent and Newton-Raphson methods to solve optimization problems involving functions of more than one variable. We also look at the Lagrange Multiplier method to solve optimization problems subject to constraints (and what the resulting system of nonlinear equations looks like, eg what we could apply Newton-Raphson to, etc).
 tags:
   - python
@@ -159,7 +158,7 @@ variables, we'll have:
 $$
 F(X) =
 \begin{bmatrix}
-\ln(x_1) + 1 \\\ \ln(x_2) + 1
+\ln(x_1) + 1 \\ \ln(x_2) + 1
 \end{bmatrix} = 0
 $$
 
@@ -178,9 +177,9 @@ partial derivatives of each equation with respect to each variable. For example:
 $$
 DF =
 \begin{bmatrix}
-\frac{\partial F_1}{\partial x_1} & \dots & \frac{\partial F_1}{\partial x_n} \\\
-\vdots & \ddots & \ \vdots \\\
-\frac{\partial F_m}{\partial x_1} & \dots & \frac{\partial F_m}{\partial x_n} \\\
+\frac{\partial F_1}{\partial x_1} & \dots & \frac{\partial F_1}{\partial x_n} \\
+\vdots & \ddots & \vdots \\
+\frac{\partial F_m}{\partial x_1} & \dots & \frac{\partial F_m}{\partial x_n}
 \end{bmatrix}
 $$
 
@@ -189,7 +188,7 @@ or in our specific using our example with two variables, the Jacobian is:
 $$
 DF =
 \begin{bmatrix}
-\frac{1}{x_1} & 0 \\\
+\frac{1}{x_1} & 0 \\
 0 & \frac{1}{x_2}
 \end{bmatrix}
 $$
@@ -313,11 +312,11 @@ $$
 And then take the partial derivatives with respect to each variable and the
 Lagrange Multiplier and set them to zero. This gives us a system of equations:
 $$
-\begin{align*}
-\frac{\partial L}{\partial x_1} &= \ln(x_1) + 1 + \lambda = 0 \\\
-\frac{\partial L}{\partial x_2} &= \ln(x_2) + 1 + \lambda = 0 \\\
+\begin{aligned}
+\frac{\partial L}{\partial x_1} &= \ln(x_1) + 1 + \lambda = 0 \\
+\frac{\partial L}{\partial x_2} &= \ln(x_2) + 1 + \lambda = 0 \\
 \frac{\partial L}{\partial \lambda} &= x_1 + x_2 - 1 = 0
-\end{align*}
+\end{aligned}
 $$
 This case is pretty simple to work out analytically, if we wanted to get more
 practice, we could use the methods we introduced above to solve it numerically
@@ -326,9 +325,11 @@ to make sure we get the same answer.
 For this case: 
 
 $$
-x_1 = e^{\lambda - 1}\\\
-x_2 = e^{\lambda - 1}\\\
-2e^{\lambda - 1} = 1 \implies \lambda = \ln(1/2) + 1 \implies x_1 = x_2 = 1/2
+\begin{aligned}
+x_1 &= e^{\lambda - 1}\\
+x_2 &= e^{\lambda - 1}\\
+2e^{\lambda - 1} &= 1 \implies \lambda = \ln(1/2) + 1 \implies x_1 = x_2 = 1/2
+\end{aligned}
 $$
 
 This new minimum is marked by the black triangle in the plot above.
@@ -432,10 +433,10 @@ element balance constraint.
 Our system of equations is:
 
 $$
-\begin{align\*}
-\frac{\partial L}{\partial n_{i}} &= \frac{G_i^*}{RT} + \ln(\frac{n_iP}{nP^0}) + \sum_j^{ne}\lambda_j a_{ij} = 0 \quad \text{for} \quad i = 1, \dots, nc \\\
+\begin{aligned}
+\frac{\partial L}{\partial n_{i}} &= \frac{G_i^*}{RT} + \ln(\frac{n_iP}{nP^0}) + \sum_j^{ne}\lambda_j a_{ij} = 0 \quad \text{for} \quad i = 1, \dots, nc \\
 \frac{\partial L}{\partial \lambda_{j}} &= \sum_i^{nc} a_{ij}n_i - n_j^0 = 0 \quad \text{for} \quad j = 1, \dots, ne
-\end{align\*}
+\end{aligned}
 $$
 
 This is a system of nonlinear equations that we could solve using the methods

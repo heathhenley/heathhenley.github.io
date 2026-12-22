@@ -18,7 +18,6 @@ keywords:
   - cryptography
   - software
   - software-engineering
-mathjax: true
 ---
 
 **TL;DR:** I'm working through the

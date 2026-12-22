@@ -2,7 +2,6 @@
 title: Drawing Cards without Replacement
 date: 2024-10-26T08:30:07-04:00
 draft: false
-mathjax: true
 description: How many draws on average does it take to pull an ace from a shuffled deck of cards without replacement? Here's a couple ways that I found (or worked out) to approach the problem.
 keywords:
   - notes
@@ -57,7 +56,9 @@ So given that there are $13!$ ways to arrange the 13 cards overall, the probabil
 ace cards, and the ace in spot $k$ is $\frac{12!}{13!} = \frac{1}{13}$.
 
 Using this result, the the expected value of the number of draws needed to get the Ace is:
-$$ E = \sum_{k=1}^{13} k \cdot \frac{1}{13} = \frac{91}{13} =  7 $$
+$$
+E = \sum_{k=1}^{13} k \cdot \frac{1}{13} = \frac{91}{13} =  7
+$$
 So the number of cards flipped to the first ace will average out to 7 in this example.
 
 #### The counter-intuitive part
@@ -160,7 +161,8 @@ The same line of reasoning works for the full deck too - each of the 48 non-Ace 
 **A nice shortcut**: it's a math-y way to get there, but I guess problem follows a specific distribution (a [negative hypergeometric distribution](https://en.wikipedia.org/wiki/Negative_hypergeometric_distribution)) - the math to get there is beyond my current probability and statistics skills - but it boils down to an incredibly simple expression for the expected number of draws to the first success:
 $$
 E = \frac{N+1}{k+1} 
-$$ where $N$ is the total number of cards, and $k$ are the number of 'winning' or 'success' events, that we will stop when we draw. For our two examples so far it's $E =\frac{13 + 1}{1 + 1} = 7$ for the small case and $E =\frac{52 + 1}{4 + 1} = 10.6$
+$$
+where $N$ is the total number of cards, and $k$ are the number of 'winning' or 'success' events, that we will stop when we draw. For our two examples so far it's $E =\frac{13 + 1}{1 + 1} = 7$ for the small case and $E =\frac{52 + 1}{4 + 1} = 10.6$
 #### Monte Carlo Simulation
 Of course we have to check this all out with a simple simulation - just set it up run and play the "Ace picking" game, keep track of the results, and see what happens. The code to run both the problems is available in [this notebook](https://gist.github.com/heathhenley/20ede25bd68b3e0a70dbd3869f427768). The simulations agree with our findings above! We can also change the number of Aces or total cards, and re-run and then compare it to the theoretical value, I did that in [this notebook](https://gist.github.com/heathhenley/ab6847b7d9ef335a6870a54e1009665d) (modified version of the previous one). This is what we have:
 
