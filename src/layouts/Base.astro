@@ -31,6 +31,17 @@ const links = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Apply the reader's choice before the first paint, even on a deep link.
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'dark' || theme === 'light')
+          document.documentElement.style.colorScheme = theme;
+      } catch {
+        // CSS follows the system preference when storage is unavailable.
+      }
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Heath Henley" />
@@ -85,14 +96,61 @@ const links = {
           </a>
         ))}
       </nav>
+      <button id="theme" aria-label="Dark mode" title="Toggle dark mode">
+        <svg
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path class="moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z" />
+          <g class="sun">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+          </g>
+        </svg>
+      </button>
     </header>
     <main>
       <slot />
     </main>
     <footer>
-      © Heath Henley <a href="/index.xml">RSS</a>
+      <span>© Heath Henley</span>
+      <nav aria-label="Social links and RSS">
+        <a href="https://github.com/heathhenley">GitHub</a>
+        <a href="https://bsky.app/profile/heathhenley.dev">Bluesky</a>
+        <a href="https://www.linkedin.com/in/hhenley/">LinkedIn</a>
+        <a href="https://www.instagram.com/keith_with_an_h/">Instagram</a>
+        <a href="https://x.com/Heath_Henley">X</a>
+        <a href="/index.xml">RSS</a>
+      </nav>
     </footer>
     <script>
+      const toggle = document.querySelector<HTMLButtonElement>('#theme')!;
+      const systemDark = matchMedia('(prefers-color-scheme: dark)');
+      const root = document.documentElement;
+      function syncThemeButton() {
+        const scheme = root.style.colorScheme || (systemDark.matches ? 'dark' : 'light');
+        toggle.setAttribute('aria-pressed', String(scheme === 'dark'));
+      }
+      syncThemeButton();
+      systemDark.onchange = syncThemeButton;
+      toggle.onclick = () => {
+        const scheme = toggle.getAttribute('aria-pressed') === 'true' ? 'light' : 'dark';
+        root.style.colorScheme = scheme;
+        syncThemeButton();
+        try {
+          localStorage.setItem('theme', scheme);
+        } catch {
+          // The toggle still works for this page.
+        }
+      };
+
       const menu = document.querySelector<HTMLButtonElement>('#menu')!;
       menu.onclick = () =>
         menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));

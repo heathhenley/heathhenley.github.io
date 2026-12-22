@@ -1,12 +1,17 @@
+@import '@fontsource-variable/literata/wght.css';
+@import '@fontsource-variable/literata/wght-italic.css';
+
 .prose {
   font:
-    var(--size, 1.25rem)/1.68 Georgia,
+    var(--size, 1.25rem)/1.75 'Literata Variable',
+    Georgia,
     serif;
   overflow-wrap: anywhere;
-  color: #272732;
+  color: light-dark(#23232f, #e3e3eb);
 }
 .prose p {
   margin: 1.1em 0;
+  text-wrap: pretty;
 }
 .prose :is(h1, h2) {
   font:
@@ -43,6 +48,7 @@
   height: auto;
   margin: 2em auto;
   border-radius: 8px;
+  background: white;
 }
 .prose iframe {
   display: block;
@@ -75,7 +81,7 @@
 }
 .prose code {
   font: 0.83em/1.6 monospace;
-  background: #ecebf5;
+  background: light-dark(#ecebf5, #303040);
   padding: 0.1em 0.25em;
   border-radius: 4px;
 }
@@ -103,7 +109,7 @@
   padding: 1em 0.7em;
   margin: 1.7em 0;
   border-radius: 10px;
-  background: #efeff7;
+  background: light-dark(#efeff7, #252534);
 }
 .prose math[display='block'] {
   width: max-content;

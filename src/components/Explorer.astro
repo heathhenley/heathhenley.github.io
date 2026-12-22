@@ -74,7 +74,6 @@
   button {
     font-size: 21px;
     box-shadow: 0 1px 6px #15122630;
-    background: #fffffff2;
   }
   #markers :global(button) {
     position: absolute;
@@ -105,7 +104,7 @@
     align-items: center;
     font-size: 14px;
     margin-top: 10px;
-    color: #60606e;
+    color: var(--muted);
     gap: 6px;
   }
   .caption span {
@@ -114,13 +113,13 @@
     gap: 7px;
   }
   select {
-    border: 1px solid #d8d8de;
+    border: 1px solid var(--line);
     border-radius: 7px;
     padding: 0 10px;
     height: 44px;
     font: 14px monospace;
-    background: white;
-    color: #252539;
+    background: var(--control);
+    color: var(--ink);
   }
   @media (max-width: 740px) {
     .stage {
