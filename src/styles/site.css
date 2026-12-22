@@ -26,7 +26,6 @@ footer {
 }
 header,
 footer,
-.brand,
 footer nav,
 #navigation {
   display: flex;
@@ -35,16 +34,6 @@ footer nav,
 header {
   height: 92px;
   border-bottom: 1px solid var(--line);
-}
-.brand {
-  margin-right: auto;
-  font-size: 22px;
-  letter-spacing: -1px;
-  font-weight: 700;
-  gap: 11px;
-}
-.brand svg {
-  color: var(--accent);
 }
 #navigation {
   gap: 32px;
@@ -210,12 +199,6 @@ h2 {
     height: 72px;
     position: relative;
     z-index: 4;
-  }
-  .brand {
-    font-size: 20px;
-  }
-  .brand svg {
-    width: 34px;
   }
   #theme {
     margin-left: 0;

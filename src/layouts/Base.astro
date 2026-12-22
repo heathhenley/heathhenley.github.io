@@ -5,6 +5,7 @@ import LinkedIn from 'bootstrap-icons/icons/linkedin.svg';
 import Instagram from 'bootstrap-icons/icons/instagram.svg';
 import X from 'bootstrap-icons/icons/twitter-x.svg';
 import RSS from 'bootstrap-icons/icons/rss-fill.svg';
+import HeathTransfer from '../components/HeathTransfer.astro';
 import { siteTitle } from '../lib/blog';
 import '../styles/site.css';
 
@@ -76,21 +77,7 @@ const socials = [
   </head>
   <body id="top">
     <header>
-      <a class="brand" href="/">
-        <svg
-          viewBox="-22 -22 44 44"
-          width="40"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.7"
-          aria-hidden="true"
-        >
-          {Array.from({ length: 9 }, (_, i) => (
-            <ellipse rx="9" ry="20" transform={`rotate(${i * 20})`} />
-          ))}
-        </svg>
-        Heath Henley
-      </a>
+      <HeathTransfer />
       <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation">
         <svg
           width="22"

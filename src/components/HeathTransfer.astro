@@ -1,0 +1,646 @@
+<heath-wordmark>
+  <div class="brand">
+    <button id="field" aria-label="Add heat to the logo">
+      <canvas aria-hidden="true"></canvas>
+    </button>
+    <a href="/" draggable="false">
+      Heath Transfer
+    </a>
+  </div>
+  <button
+    id="tune"
+    popovertarget="boundary"
+    aria-label="Heat boundary settings"
+    title="Heat boundary settings"
+  >
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+    >
+      <path d="M3 7h4m5 0h9M3 17h9m5 0h4" />
+      <circle cx="9.5" cy="7" r="2.5" />
+      <circle cx="14.5" cy="17" r="2.5" />
+    </svg>
+  </button>
+  <div id="boundary" popover="auto">
+    <fieldset>
+      <legend>Boundary conditions</legend>
+      <label>
+        <input type="radio" name="bc" value="open" checked />
+        <span>Open</span>
+      </label>
+      <label>
+        <input type="radio" name="bc" value="insulated" />
+        <span>Insulated</span>
+      </label>
+    </fieldset>
+  </div>
+</heath-wordmark>
+<style>
+  heath-wordmark {
+    display: flex;
+    align-items: center;
+    margin-right: auto;
+    overflow: visible;
+  }
+  .brand {
+    display: flex;
+    position: relative;
+    isolation: isolate;
+    align-items: center;
+    height: 80px;
+    padding: 0 21px 0 39px;
+    font:
+      700 29px/1.05 Georgia,
+      'Times New Roman',
+      serif;
+    letter-spacing: -0.055em;
+    word-spacing: 0.035em;
+    white-space: nowrap;
+    color: light-dark(#10132b, var(--ink));
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .brand a {
+    position: relative;
+    z-index: 1;
+    color: inherit;
+    cursor: pointer;
+    text-shadow:
+      0 0 2px var(--paper),
+      0 0 4px var(--paper);
+  }
+  #field {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  #field canvas {
+    position: absolute;
+    width: 125%;
+    height: 200%;
+    top: -50%;
+    left: -12.5%;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent 21%, black 31% 69%, transparent 79%);
+  }
+  #field:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+
+  #tune {
+    margin-left: 3px;
+    padding: 0;
+    background: transparent;
+    color: light-dark(#797886, var(--muted));
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+  #tune svg {
+    width: 15px;
+    height: 15px;
+  }
+  #tune:is(:hover, :focus-visible),
+  heath-wordmark:has(:popover-open) #tune {
+    color: var(--accent);
+  }
+  #boundary {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: 166px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    box-shadow: 0 4px 16px light-dark(#25204b10, #07071266);
+    background: var(--control);
+    color: light-dark(#383844, var(--ink));
+    max-height: 90dvh;
+    overflow: auto;
+  }
+  #boundary fieldset {
+    margin: 0;
+    padding: 0;
+    border: none;
+    min-width: 0;
+  }
+  #boundary legend,
+  #boundary input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    padding: 0;
+    margin: 0;
+  }
+  #boundary label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 0 11px;
+    min-height: 36px;
+    font:
+      14px/1.4 Arial,
+      sans-serif;
+  }
+  #boundary label:hover {
+    background: light-dark(#f6f6f9, #343544);
+  }
+  #boundary label:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  #boundary label:has(:checked) {
+    color: var(--accent);
+  }
+  #boundary label:has(:checked)::after {
+    content: '';
+    width: 5px;
+    height: 10px;
+    border: solid currentColor;
+    border-width: 0 1.6px 1.6px 0;
+    transform: translateY(-1px) rotate(45deg);
+    margin-right: 3px;
+  }
+  @media (pointer: coarse) {
+    #boundary label {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 740px) {
+    .brand {
+      font-size: clamp(16px, 9vw - 13px, 25px);
+      height: 66px;
+      padding: 0 min(2.8vw, 14px) 0 min(8vw, 36px);
+    }
+    #tune {
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 360px) {
+    #tune {
+      width: 36px;
+    }
+  }
+</style>
+<script>
+  if (!customElements.get('heath-wordmark')) {
+    customElements.define(
+      'heath-wordmark',
+      class extends HTMLElement {
+        cleanup?: () => void;
+        connectedCallback() {
+          if (this.cleanup) return;
+          const controller = new AbortController(),
+            signal = controller.signal;
+          let frameId: number, timer: number | undefined;
+          const field = this.querySelector<HTMLButtonElement>('#field')!,
+            canvas = field.querySelector('canvas')!,
+            ctx = canvas.getContext('2d')!;
+          const brand = field.parentElement!;
+          const N = 341,
+            H = 141,
+            M = 70,
+            R = 35;
+          const lightColors = [
+            '#5043b9',
+            '#7664d0',
+            '#9981db',
+            '#ce83bf',
+            '#fa8494',
+            '#ff805d',
+            '#ff7344',
+            '#ff6b32',
+          ];
+          const darkColors = [
+            '#a597ff',
+            '#b497ff',
+            '#cf9bf5',
+            '#f39cd5',
+            '#ff92a5',
+            '#ff916f',
+            '#ff8952',
+            '#ff803c',
+          ];
+          const systemDark = matchMedia('(prefers-color-scheme: dark)');
+          let u = new Float64Array(N * H),
+            v = new Float64Array(N * H),
+            start = u.slice();
+          let source: { x: number; y: number } | null = null,
+            elapsed = 0,
+            last = 0,
+            quiet = 0;
+          // Nested asymmetric isotherms stretch from a compact hot core into a cool plume.
+          const rings = [
+            [22, 36, 0.1, 0.1, 1.03],
+            [22, 36, 5, 5, 0.94],
+            [25, 36, 13, 10, 0.815],
+            [30, 36, 22, 15, 0.695],
+            [43, 36, 39, 19, 0.575],
+            [61, 36, 61, 22, 0.455],
+            [82, 36, 86, 25, 0.335],
+            [102, 36, 110, 28, 0.215],
+            [128, 36, 140, 31, 0.095],
+            [140, 36, 156, 34, 0],
+          ];
+          function radius(x: number, y: number, r: number[]) {
+            const a = (x - r[0]) / r[2],
+              b = (y - r[1] + 2.4 * Math.sin((x - 22) / 34)) / r[3];
+            return a * a + b * b;
+          }
+          for (let j = 0; j < H; j++)
+            for (let i = 0; i < N; i++) {
+              const x = i - 34,
+                y = j - 35;
+              for (let k = 1; k < rings.length; k++) {
+                if (radius(x, y, rings[k]) > 1) continue;
+                let lo = 0,
+                  hi = 1,
+                  r = [];
+                for (let n = 0; n < 12; n++) {
+                  const f = (lo + hi) * 0.5;
+                  for (let h = 0; h < 5; h++) r[h] = rings[k - 1][h] * (1 - f) + rings[k][h] * f;
+                  if (radius(x, y, r) > 1) lo = f;
+                  else hi = f;
+                }
+                start[i + j * N] = r[4];
+                break;
+              }
+            }
+          function resize() {
+            if (!canvas.clientWidth || !canvas.clientHeight) return;
+            const n = Math.ceil(
+              canvas.getBoundingClientRect().width * Math.max(3, devicePixelRatio || 1),
+            );
+            canvas.width = n;
+            canvas.height = Math.round((n * canvas.clientHeight) / canvas.clientWidth);
+            ctx.setTransform(n / (N - 1), 0, 0, canvas.height / (H - 1), 0, 0);
+            render();
+          }
+          const panel = this.querySelector<HTMLElement>('#boundary')!,
+            tune = this.querySelector<HTMLButtonElement>('#tune')!;
+          let mode = 'open';
+          try {
+            mode = localStorage.getItem('heath-bc') || mode;
+          } catch {}
+          const choices = [...panel.querySelectorAll('input')];
+          if (!choices.some((el) => el.value === mode)) mode = 'open';
+          function position() {
+            if (!panel.matches(':popover-open')) return;
+            const r = tune.getBoundingClientRect();
+            panel.style.left =
+              Math.max(8, Math.min(innerWidth - panel.offsetWidth - 8, r.left - 12)) + 'px';
+            panel.style.top =
+              Math.max(5, Math.min(innerHeight - panel.offsetHeight - 6, r.bottom + 2)) + 'px';
+          }
+          panel.addEventListener('toggle', position, { signal });
+          window.addEventListener('resize', position, { signal });
+          for (const el of choices) {
+            el.checked = el.value === mode;
+            el.addEventListener(
+              'click',
+              (e) => {
+                if (e.detail > 0) panel.hidePopover();
+              },
+              { signal },
+            );
+            el.addEventListener(
+              'keydown',
+              (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  el.click();
+                  panel.hidePopover();
+                  tune.focus();
+                }
+              },
+              { signal },
+            );
+            el.onchange = () => {
+              mode = el.value;
+              try {
+                localStorage.setItem('heath-bc', mode);
+              } catch {}
+              // Keep every physical cell. Ghost neighbors must never become real heat
+              // when the padded open domain is enabled.
+              clearExterior();
+              v.fill(0);
+              quiet = 0;
+              elapsed = Math.max(elapsed, 1.1);
+              engaged = true;
+              render();
+            };
+          }
+          const L = 34,
+            Rt = 306,
+            T = 35,
+            B = 105;
+          const idleDelay = 20,
+            resetDuration = 2.6;
+          function step(dt: number) {
+            elapsed += dt;
+            if (!source && elapsed < 1.1) return;
+            const alpha = dt * 6.9;
+            const open = mode === 'open';
+            const left = open ? 1 : L,
+              right = open ? N - 2 : Rt,
+              top = open ? 1 : T,
+              bottom = open ? H - 2 : B;
+            // One ghost cell on each edge for zero flux.
+            if (!open) {
+              for (let x = L; x <= Rt; x++) {
+                u[(T - 1) * N + x] = u[T * N + x];
+                u[(B + 1) * N + x] = u[B * N + x];
+              }
+              for (let y = T; y <= B; y++) {
+                u[y * N + L - 1] = u[y * N + L];
+                u[y * N + Rt + 1] = u[y * N + Rt];
+              }
+            }
+            for (let y = top; y <= bottom; y++)
+              for (let i = y * N + left; i <= y * N + right; i++) {
+                const q = u[i];
+                v[i] = q + alpha * (u[i - 1] + u[i + 1] + u[i - N] + u[i + N] - 4 * q);
+              }
+            [u, v] = [v, u];
+            if (source) {
+              const { x, y } = source;
+              for (let j = Math.floor(y) - 30; j <= Math.floor(y) + 30; j++)
+                for (let i = Math.floor(x) - 30; i <= Math.floor(x) + 30; i++) {
+                  if (i < left || i > right || j < top || j > bottom) continue;
+                  const d = (x - i) ** 2 + (y - j) ** 2,
+                    k = i + j * N;
+                  const target = 1.025 * Math.exp(-d / 330);
+                  if (target > u[k])
+                    u[k] += (target - u[k]) * (1 - Math.exp(-dt * (2.6 + 20 * Math.exp(-d / 110))));
+                }
+              quiet = 0;
+            } else {
+              quiet += dt;
+              if (quiet > idleDelay) {
+                const w = 1 - Math.exp(-dt * 2.3);
+                for (let i = 0; i < u.length; i++) u[i] += (start[i] - u[i]) * w;
+                if (quiet > idleDelay + resetDuration) {
+                  restart();
+                  engaged = false;
+                }
+              }
+            }
+          }
+          // Marching squares, with the center value resolving saddle cells.
+          function render() {
+            const scheme =
+              document.documentElement.style.colorScheme || (systemDark.matches ? 'dark' : 'light');
+            const colors = scheme === 'dark' ? darkColors : lightColors;
+            ctx.clearRect(0, 0, N, H);
+            ctx.lineJoin = ctx.lineCap = 'round';
+            ctx.save();
+            if (mode !== 'open') {
+              ctx.beginPath();
+              ctx.rect(L, T, Rt - L, B - T);
+              ctx.clip();
+            }
+            let max = 0;
+            if (mode === 'open') {
+              for (let i = 0; i < u.length; i++) if (u[i] > max) max = u[i];
+            } else
+              for (let y = T; y <= B; y++)
+                for (let i = y * N + L; i <= y * N + Rt; i++) if (u[i] > max) max = u[i];
+            const levels = [0.095, 0.215, 0.335, 0.455, 0.575, 0.695, 0.815, 0.94];
+            for (let l = 0; l < levels.length; l++) {
+              const t = levels[l];
+              if (max <= t) continue;
+              ctx.beginPath();
+              for (let y = 0; y < H - 1; y++)
+                for (let x = 0; x < N - 1; x++) {
+                  let k = y * N + x,
+                    a = u[k],
+                    b = u[k + 1],
+                    c = u[k + N + 1],
+                    d = u[k + N];
+                  const mask =
+                    (a > t ? 1 : 0) | (b > t ? 2 : 0) | (c > t ? 4 : 0) | (d > t ? 8 : 0);
+                  if (!mask || mask === 15) continue;
+                  let X = x + (t - a) / (b - a),
+                    Y = y + (t - b) / (c - b),
+                    B = x + (t - d) / (c - d),
+                    L = y + (t - a) / (d - a);
+                  if (mask === 5 || mask === 10) {
+                    if ((a + b + c + d) * 0.25 > t === (mask === 5)) {
+                      line(X, y, x + 1, Y);
+                      line(B, y + 1, x, L);
+                    } else {
+                      line(X, y, x, L);
+                      line(x + 1, Y, B, y + 1);
+                    }
+                  } else
+                    switch (Math.min(mask, 15 - mask)) {
+                      case 1:
+                        line(X, y, x, L);
+                        break;
+                      case 2:
+                        line(X, y, x + 1, Y);
+                        break;
+                      case 3:
+                        line(x, L, x + 1, Y);
+                        break;
+                      case 4:
+                        line(x + 1, Y, B, y + 1);
+                        break;
+                      case 6:
+                        line(X, y, B, y + 1);
+                        break;
+                      case 7:
+                        line(x, L, B, y + 1);
+                        break;
+                    }
+                }
+              const gradient = ctx.createLinearGradient(34, 0, 306, 0);
+              const center = source ? (source.x - 34) / 272 : 0;
+              for (let j = 0; j <= 24; j++) {
+                const f = j / 24,
+                  opacity =
+                    0.42 +
+                    0.71 * Math.exp(-Math.pow(f / 0.18, 2)) +
+                    0.59 * Math.exp(-Math.pow((f - center) / 0.115, 2));
+                gradient.addColorStop(
+                  f,
+                  colors[l] +
+                    Math.round(255 * Math.min(1, opacity))
+                      .toString(16)
+                      .padStart(2, '0'),
+                );
+              }
+              ctx.strokeStyle = ctx.fillStyle = gradient;
+              ctx.lineWidth = l === levels.length - 1 ? 1.05 : 1.18;
+              if (l === levels.length - 1) {
+                for (let i = 0; i < u.length; i++)
+                  if (u[i] > t) ctx.fillRect((i % N) - 0.52, Math.floor(i / N) - 0.52, 1.04, 1.04);
+              }
+              ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+            ctx.restore();
+          }
+          function line(x: number, y: number, a: number, b: number) {
+            ctx.moveTo(x, y);
+            ctx.lineTo(a, b);
+          }
+          function clearExterior() {
+            for (let y = 0; y < H; y++) {
+              const row = y * N;
+              if (y < T || y > B) u.fill(0, row, row + N);
+              else {
+                u.fill(0, row, row + L);
+                u.fill(0, row + Rt + 1, row + N);
+              }
+            }
+          }
+          function restart() {
+            u.set(start);
+            if (mode !== 'open') clearExterior();
+            v.fill(0);
+            elapsed = quiet = 0;
+            render();
+          }
+          let visible = true,
+            engaged = false;
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+          const visibilityObserver = new IntersectionObserver(([entry]) => {
+            visible = entry.isIntersecting;
+            if (!visible) release();
+          });
+          visibilityObserver.observe(field);
+          function frame(now: number) {
+            if (visible && (!reduced.matches || source || engaged) && now - last >= 48) {
+              let dt = Math.min(0.09, (now - last) / 1000);
+              last = now;
+              for (let k = 0; k < 3; k++) step(dt / 3);
+              render();
+            }
+            frameId = requestAnimationFrame(frame);
+          }
+          function point(e: Pick<PointerEvent, 'clientX' | 'clientY'>) {
+            const box = field.getBoundingClientRect();
+            if (
+              e.clientX < box.left ||
+              e.clientX > box.left + box.width ||
+              e.clientY < box.top ||
+              e.clientY > box.top + box.height
+            ) {
+              release();
+              return;
+            }
+            source = {
+              x: 34 + (272 * (e.clientX - box.left)) / box.width,
+              y: M + 2 * R * ((e.clientY - box.top) / box.height - 0.5),
+            };
+            engaged = true;
+            elapsed = 2;
+            quiet = 0;
+          }
+          brand.onpointerenter = (e) => {
+            if (e.pointerType === 'mouse') point(e);
+          };
+          let press: [number, number, number] | null = null,
+            prevent = false;
+          brand.addEventListener(
+            'click',
+            (e) => {
+              if (prevent && e.detail) {
+                e.preventDefault();
+                prevent = false;
+              }
+            },
+            { capture: true, signal },
+          );
+          brand.onpointerdown = (e) => {
+            prevent = false;
+            press = [e.clientX, e.clientY, performance.now()];
+            if (e.pointerType !== 'mouse' && e.target instanceof Element)
+              e.target.setPointerCapture(e.pointerId);
+            point(e);
+          };
+          brand.onpointermove = (e) => {
+            if (press && Math.hypot(e.clientX - press[0], e.clientY - press[1]) > 5) prevent = true;
+            if (e.pointerType === 'mouse' || e.buttons) point(e);
+          };
+          function release() {
+            source = null;
+          }
+          brand.onpointerleave = brand.onpointercancel = release;
+          brand.onpointerup = (e) => {
+            if (press && performance.now() - press[2] > 320) prevent = true;
+            press = null;
+            if (e.pointerType !== 'mouse') release();
+          };
+          field.onblur = release;
+          window.addEventListener('blur', release, { signal });
+          field.onclick = (e) => {
+            if (e.detail === 0) {
+              point({
+                clientX: field.getBoundingClientRect().left + 14,
+                clientY: field.getBoundingClientRect().top + 16,
+              });
+              clearTimeout(timer);
+              timer = window.setTimeout(release, 900);
+            }
+          };
+          field.onkeydown = (e) => {
+            if (e.key === 'Escape') release();
+            if (!e.key.startsWith('Arrow')) return;
+            e.preventDefault();
+            source ??= { x: M, y: M };
+            elapsed = 2;
+            if (e.key === 'ArrowRight') source.x = Math.min(Rt, source.x + 9);
+            if (e.key === 'ArrowLeft') source.x = Math.max(L, source.x - 9);
+            if (e.key === 'ArrowDown') source.y = Math.min(B, source.y + 4);
+            if (e.key === 'ArrowUp') source.y = Math.max(T, source.y - 4);
+          };
+          // Repaint even when reduced motion keeps the simulation still.
+          const themeObserver = new MutationObserver(render);
+          themeObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['style'],
+          });
+          systemDark.addEventListener('change', render, { signal });
+          const sizeObserver = new ResizeObserver(resize);
+          sizeObserver.observe(field);
+          restart();
+          resize();
+          frameId = requestAnimationFrame(frame);
+          this.cleanup = () => {
+            controller.abort();
+            clearTimeout(timer);
+            cancelAnimationFrame(frameId);
+            visibilityObserver.disconnect();
+            sizeObserver.disconnect();
+            themeObserver.disconnect();
+          };
+        }
+        disconnectedCallback() {
+          this.cleanup?.();
+          this.cleanup = undefined;
+        }
+      },
+    );
+  }
+</script>
