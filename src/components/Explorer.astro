@@ -225,6 +225,7 @@
     const s = scale(),
       width = canvas.clientWidth,
       height = canvas.clientHeight;
+    if (!width || !height) return;
     for (const root of roots) {
       const x = width / 2 + (root.x - cx) * s,
         y = height / 2 - (root.y - cy) * s;

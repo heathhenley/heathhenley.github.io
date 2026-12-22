@@ -50,7 +50,7 @@ const minutes = Math.max(1, Math.ceil((post.body ?? '').trim().split(/\s+/).leng
         )}
         <span>{minutes} min read</span>
       </div>
-      {post.id === 'newton-fractals-are-cool' && <Banner>Try the explorer</Banner>}
+      {post.id === 'newton-fractals-are-cool' && <Banner />}
       <div class="prose">
         <Content />
       </div>

@@ -1,45 +1,154 @@
-<a class="banner" href="/#explorer">
-  <img
-    src="/projects/newton.webp"
-    width="1800"
-    height="500"
-    alt="Newton fractal in indigo and coral"
-  />
-  <span>
-    <slot />
+---
+import Explorer from './Explorer.astro';
+---
+
+<button class="banner" aria-haspopup="dialog" aria-controls="fractal-explorer">
+  <span class="copy">
+    <span class="eyebrow">2026 update</span>
+    Drag the roots and watch the fractal change.
   </span>
-</a>
+  <span class="open">
+    Open explorer
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      aria-hidden="true"
+    >
+      <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" />
+    </svg>
+  </span>
+</button>
+<dialog id="fractal-explorer" aria-labelledby="explorer-title">
+  <div class="panel">
+    <form method="dialog">
+      <h2 id="explorer-title">Newton fractal explorer</h2>
+      <button aria-label="Close explorer">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M5 5l14 14M5 19L19 5" />
+        </svg>
+      </button>
+    </form>
+    <Explorer />
+  </div>
+</dialog>
 <style>
-  .banner {
-    display: block;
-    position: relative;
-    margin: 0 0 40px;
-  }
-  img {
-    display: block;
+  button.banner {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 14px;
     width: 100%;
     height: auto;
-    min-height: 136px;
-    object-fit: cover;
+    min-height: 190px;
+    margin: 0 0 40px;
+    padding: 20px;
+    text-align: left;
+    color: white;
     border-radius: 12px;
+    background:
+      linear-gradient(0deg, #0e092bd9, transparent 65%),
+      #242050 url('/projects/newton.webp') center/cover;
   }
-  span {
-    position: absolute;
-    bottom: 15px;
-    right: 15px;
+  .eyebrow {
+    color: white;
+    margin-bottom: 5px;
+  }
+  .open {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+    color: var(--ink);
     background: var(--paper);
-    padding: 7px 13px;
+    padding: 10px 14px;
     font-size: 14px;
-    border-radius: 6px;
+    border-radius: 8px;
+  }
+  .banner:is(:hover, :focus-visible) .open {
+    color: var(--accent);
+  }
+  :global(html:has(#fractal-explorer[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    width: min(1280px, 96vw);
+    max-width: none;
+    max-height: 96dvh;
+    padding: 0;
+    border: none;
+    border-radius: 18px;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  dialog::backdrop {
+    background: #09081bbf;
+  }
+  .panel {
+    --controls-height: 138px;
+    padding: 12px 20px 16px;
+  }
+  form {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-size: clamp(20px, 3vw, 30px);
+    margin: 0;
+  }
+  form button {
+    flex: none;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+  }
+  dialog :global(.stage) {
+    height: min(96dvh - var(--controls-height), 150vw, 960px);
   }
   @media (max-width: 960px) {
-    .banner {
+    button.banner {
       margin-bottom: 24px;
     }
-    span {
-      bottom: 9px;
-      right: 9px;
-      font-size: 13px;
+  }
+  @media (max-width: 580px) {
+    button.banner {
+      flex-direction: column;
+      align-items: start;
+      justify-content: end;
+      padding: 16px;
+      background-image:
+        linear-gradient(90deg, #100d39e6, transparent), url('/projects/newton.webp');
+    }
+    .copy {
+      max-width: 23ch;
+    }
+  }
+  @media (max-width: 740px), (max-height: 500px) {
+    .panel {
+      --controls-height: 122px;
+      padding: 8px 10px;
+    }
+    form {
+      margin-bottom: 8px;
     }
   }
 </style>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#fractal-explorer')!;
+  document.querySelector('.banner')!.addEventListener('click', () => dialog.showModal());
+  dialog.onclick = (event) => {
+    if (event.target === dialog) dialog.close();
+  };
+</script>
