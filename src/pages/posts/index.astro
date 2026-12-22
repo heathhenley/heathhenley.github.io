@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { posts } from '../../lib/blog';
+const years = Map.groupBy(await posts(), (post) =>
+  post.data.date.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'America/New_York' }),
+);
+---
+
+<Base title="Writing · Heath Henley" section="Writing">
+  <div class="inside list">
+    <h1>Writing</h1>
+    <a class="link" href="/writing/">
+      Publications and other writing
+    </a>
+    {Array.from(years, ([year, entries]) => (
+      <>
+        <h2>{year}</h2>
+        <PostList entries={entries} />
+      </>
+    ))}
+    <a class="link" href="/tags/">
+      Browse tags
+    </a>{' '}
+    ·{' '}
+    <a class="link" href="/categories/">
+      Categories
+    </a>
+  </div>
+</Base>

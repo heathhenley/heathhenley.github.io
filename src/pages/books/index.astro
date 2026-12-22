@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import { published, byDate, url } from '../../lib/blog';
+import Base from '../../layouts/Base.astro';
+const books = (await getCollection('books', published)).sort(byDate);
+---
+
+<Base title="Book notes · Heath Henley" section="Reading">
+  <div class="inside list">
+    <a class="eyebrow" href="/reading/">
+      Reading
+    </a>
+    <h1>Book notes</h1>
+    {books.map((book) => (
+      <a class="row" href={url(book)}>
+        {book.data.title}
+        <small>{book.id.split('/')[0]}</small>
+      </a>
+    ))}
+  </div>
+</Base>

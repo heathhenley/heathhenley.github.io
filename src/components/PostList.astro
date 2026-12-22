@@ -1,0 +1,14 @@
+---
+import { url, type Post } from '../lib/blog';
+interface Props {
+  entries: Post[];
+}
+const { entries } = Astro.props;
+---
+
+{entries.map((post) => (
+  <a class="row" href={url(post)}>
+    {post.data.title}
+    {post.data.categories[0] && <small>{post.data.categories[0]}</small>}
+  </a>
+))}

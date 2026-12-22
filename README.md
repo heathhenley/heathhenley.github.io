@@ -1,2 +1,9 @@
 # heathhenley.github.io
-This is the repo for my blog about random things, notes, etc. It uses [Hugo](https://gohugo.io/) to build a static site and deploy to the gh-pages branch with each push. 
+
+The redesign runs on [Astro](https://astro.build/). Production still uses Hugo on `main`.
+
+With Node.js 22.23.4 or newer, run `npm ci`, then `npm run dev` to preview edits, drafts and future posts. Run `npm run check` and `npm run build`, then `npm run preview` to serve the static site from `dist/` without drafts or future posts.
+
+In an Amp orb, `amp orb services ensure` starts both previews. The `site` portal updates as you edit. Run `amp orb service restart build` to refresh the static preview.
+
+Keep Markdown in `content/` and assets in `static/`. Write inline math as `$x^2$` and put `$$` on its own line before and after display math. Escape literal dollar signs as `\$`. Astro renders equations as MathML at build time, so posts need no math flag or client-side script.

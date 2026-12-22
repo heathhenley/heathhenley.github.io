@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { posts, topics, type Post } from '../../lib/blog';
+
+export async function getStaticPaths() {
+  return topics(await posts()).flatMap(({ group, title, terms }) => [
+    { params: { group, term: undefined }, props: { title, terms } },
+    ...terms.map((term) => ({
+      params: { group, term: term.path.slice(group.length + 1) },
+      props: { title: term.title, entries: term.posts },
+    })),
+  ]);
+}
+interface Props {
+  title: string;
+  entries?: Post[];
+  terms?: ReturnType<typeof topics>[number]['terms'];
+}
+const { title, terms, entries } = Astro.props;
+---
+
+<Base title={`${title} · Writing`} section="Writing">
+  <div class="inside list">
+    <a class="eyebrow" href="/posts/">
+      Writing
+    </a>
+    <h1>{title}</h1>
+    {entries && <PostList entries={entries} />}
+    {terms
+      ?.sort((a, b) => a.title.localeCompare(b.title))
+      .map((term) => (
+        <a class="row" href={`/${term.path}/`}>
+          {term.title} <small>{term.posts.length}</small>
+        </a>
+      ))}
+  </div>
+</Base>

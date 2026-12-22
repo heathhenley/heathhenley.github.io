@@ -1,0 +1,35 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { published } from '../../lib/blog';
+import Base from '../../layouts/Base.astro';
+import ReadingControls from '../../components/ReadingControls.astro';
+import '../../styles/prose.css';
+
+export async function getStaticPaths() {
+  return (await getCollection('books', published)).map((book) => ({
+    params: { slug: book.id },
+    props: { book },
+  }));
+}
+interface Props {
+  book: CollectionEntry<'books'>;
+}
+const { book } = Astro.props;
+const { Content } = await render(book);
+---
+
+<Base {...book.data} section="Reading" article>
+  <article class="inside list">
+    <a class="eyebrow" href="/reading/">
+      Reading / {book.id.split('/')[0]}
+    </a>
+    <h1>{book.data.title}</h1>
+    <ReadingControls />
+    <div class="prose">
+      <Content />
+    </div>
+    <a class="link" href="/reading/">
+      All book notes
+    </a>
+  </article>
+</Base>

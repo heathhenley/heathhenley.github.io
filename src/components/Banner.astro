@@ -1,0 +1,45 @@
+<a class="banner" href="/#explorer">
+  <img
+    src="/projects/newton.webp"
+    width="1800"
+    height="500"
+    alt="Newton fractal in indigo and coral"
+  />
+  <span>
+    <slot />
+  </span>
+</a>
+<style>
+  .banner {
+    display: block;
+    position: relative;
+    margin: 0 0 40px;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 136px;
+    object-fit: cover;
+    border-radius: 12px;
+  }
+  span {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: var(--paper);
+    padding: 7px 13px;
+    font-size: 14px;
+    border-radius: 6px;
+  }
+  @media (max-width: 960px) {
+    .banner {
+      margin-bottom: 24px;
+    }
+    span {
+      bottom: 9px;
+      right: 9px;
+      font-size: 13px;
+    }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import { siteTitle } from '../lib/blog';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  metathumbnail?: string;
+  article?: boolean;
+  section?: string;
+}
+const {
+  title,
+  article,
+  section,
+  description = 'Chemical Engineer turned Software Engineer writing about Python, C++, computer simulation methods, full stack application development, CI/CD, travel, and whatever else comes up that seems worth sharing.',
+  metathumbnail = '/og_image_main.png',
+} = Astro.props;
+const image = new URL(metathumbnail, Astro.site);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const links = {
+  Projects: '/projects/',
+  Writing: '/posts/',
+  Reading: '/reading/',
+  About: '/about/',
+};
+---
+
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Heath Henley" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="alternate" type="application/rss+xml" title={siteTitle} href="/index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Posts" href="/posts/index.xml" />
+    <meta property="og:site_name" content={siteTitle} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image.href} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description.slice(0, 200)} />
+    <meta name="twitter:image" content={image.href} />
+  </head>
+  <body id="top">
+    <header>
+      <a class="brand" href="/">
+        <svg
+          viewBox="-22 -22 44 44"
+          width="40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          {Array.from({ length: 9 }, (_, i) => (
+            <ellipse rx="9" ry="20" transform={`rotate(${i * 20})`} />
+          ))}
+        </svg>
+        Heath Henley
+      </a>
+      <button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 22 22"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M3 5h16M3 11h16M3 17h16" />
+        </svg>
+      </button>
+      <nav id="navigation" aria-label="Main">
+        {Object.entries(links).map(([name, href]) => (
+          <a href={href} aria-current={section === name ? 'page' : undefined}>
+            {name}
+          </a>
+        ))}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      © Heath Henley <a href="/index.xml">RSS</a>
+    </footer>
+    <script>
+      const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+      menu.onclick = () =>
+        menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true'));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+          menu.setAttribute('aria-expanded', 'false');
+          menu.focus();
+        }
+      });
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target as Node)) menu.setAttribute('aria-expanded', 'false');
+      });
+    </script>
+  </body>
+</html>

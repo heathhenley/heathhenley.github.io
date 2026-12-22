@@ -1,0 +1,85 @@
+<div class="progress" aria-hidden="true"></div>
+<div class="adjust">
+  <span>Text size</span>
+  <button id="small" aria-label="A− Smaller text">
+    A−
+  </button>
+  <button id="large" aria-label="A+ Larger text">
+    A+
+  </button>
+</div>
+<style>
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: var(--accent);
+    z-index: 9;
+  }
+  .adjust {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: 14px Arial;
+    color: #535362;
+    padding: 14px 0;
+    border-block: 1px solid var(--line);
+    margin: 10px 0;
+  }
+  span {
+    margin-right: auto;
+  }
+  button {
+    font-size: 15px;
+    border: 1px solid var(--line);
+  }
+  @media (max-width: 960px) {
+    .adjust {
+      margin: 0 0 25px;
+      padding: 0;
+      border: 0;
+    }
+  }
+</style>
+<script>
+  const progress = document.querySelector<HTMLElement>('.progress')!;
+  const small = document.querySelector<HTMLButtonElement>('#small')!;
+  const large = document.querySelector<HTMLButtonElement>('#large')!;
+  function update() {
+    progress.style.width = `${(100 * scrollY) / Math.max(1, document.documentElement.scrollHeight - innerHeight)}%`;
+  }
+  addEventListener('scroll', update, { passive: true });
+  const scrollable = document.querySelectorAll<HTMLElement>('.prose :is(.katex,table,pre)');
+  new ResizeObserver(() => {
+    update();
+    for (const block of scrollable) {
+      block.tabIndex = block.scrollWidth > block.clientWidth ? 0 : -1;
+    }
+  }).observe(document.body);
+  const narrow = matchMedia('(max-width:960px)');
+  let saved: number | undefined;
+  try {
+    saved = Number(localStorage.getItem('readingSize')) || undefined;
+  } catch {
+    /* Storage is optional. */
+  }
+  function resize(delta = 0) {
+    const size = Math.min(26, Math.max(16, (saved ?? (narrow.matches ? 19 : 20)) + delta));
+    document.documentElement.style.setProperty('--size', `${size / 16}rem`);
+    small.disabled = size === 16;
+    large.disabled = size === 26;
+    if (delta) {
+      saved = size;
+      try {
+        localStorage.setItem('readingSize', String(size));
+      } catch {
+        /* Use this page's setting. */
+      }
+    }
+  }
+  small.onclick = () => resize(-1);
+  large.onclick = () => resize(1);
+  narrow.onchange = () => resize();
+  resize();
+</script>

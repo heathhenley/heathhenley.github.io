@@ -1,0 +1,36 @@
+---
+import { posts, topics } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  const entries = await posts();
+  // Hugo paginated the home page by five and section lists by ten.
+  const pages = (path: string | undefined, target: string, count: number) =>
+    Array.from({ length: Math.ceil(count) }, (_, i) => ({
+      params: { path, number: String(i + 1) },
+      props: { target },
+    }));
+  return [
+    ...pages(undefined, '/posts/', entries.length / 5),
+    ...pages('posts', '/posts/', entries.length / 10),
+    ...pages('books', '/reading/', 1),
+    ...topics(entries).flatMap(({ terms }) =>
+      terms.flatMap((term) => pages(term.path, `/${term.path}/`, term.posts.length / 10)),
+    ),
+  ];
+}
+const { target } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Archive · Heath Henley</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(target, Astro.site)} />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+  </head>
+  <body>
+    <a href={target}>Open the full archive</a>
+  </body>
+</html>

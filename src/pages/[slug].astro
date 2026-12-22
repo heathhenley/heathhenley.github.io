@@ -1,0 +1,58 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { published } from '../lib/blog';
+import Base from '../layouts/Base.astro';
+import '../styles/prose.css';
+
+export async function getStaticPaths() {
+  return (await getCollection('pages', published)).map((page) => ({
+    params: { slug: page.id },
+    props: { page },
+  }));
+}
+interface Props {
+  page: CollectionEntry<'pages'>;
+}
+const { page } = Astro.props;
+const { Content } = await render(page);
+const section = page.id.charAt(0).toUpperCase() + page.id.slice(1);
+---
+
+<Base {...page.data} section={section} article>
+  <article class="inside list">
+    <h1>{page.data.title}</h1>
+    <div class:list={['prose', { books: page.id === 'reading' }]}>
+      <Content />
+    </div>
+    {page.id === 'about' && (
+      <a class="link" href="/projects/">
+        Explore my projects
+      </a>
+    )}
+    {page.id === 'writing' && (
+      <a class="link" href="/posts/">
+        All posts
+      </a>
+    )}
+  </article>
+</Base>
+<style>
+  .books :global(ul) {
+    list-style: none;
+    padding: 0;
+  }
+  .books :global(li) {
+    margin: 0;
+  }
+  .books :global(li a) {
+    display: block;
+    border-top: 1px solid var(--line);
+    padding: 14px 0;
+    font: 1.27rem/1.4 Georgia, serif;
+    text-decoration: none;
+    color: inherit;
+  }
+  .books :global(li a:hover) {
+    color: var(--accent);
+  }
+</style>

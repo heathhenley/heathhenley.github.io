@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import { unified } from '@astrojs/markdown-remark';
+import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { visit } from 'unist-util-visit';
@@ -8,7 +8,9 @@ import { visit } from 'unist-util-visit';
 function blogMarkdown() {
   return (tree) => {
     visit(tree, 'link', (node) => {
-      node.url = node.url.replace(/^https:\/\/heathhenley\.dev\/posts\//, '/posts/');
+      node.url = node.url
+        .replace(/^https:\/\/heathhenley\.dev\/posts\//, '/posts/')
+        .replace(/^www\./, 'https://www.');
     });
     visit(tree, 'paragraph', (node) => {
       const [child] = node.children;
@@ -39,10 +41,11 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [blogMarkdown, remarkMath],
-      rehypePlugins: [[rehypeKatex, { output: 'mathml' }]],
+      // Generate anchors from the original TeX, before KaTeX adds MathML annotations.
+      rehypePlugins: [rehypeHeadingIds, [rehypeKatex, { output: 'mathml' }]],
       smartypants: { dashes: 'oldschool' },
     }),
     syntaxHighlight: { type: 'shiki', excludeLangs: ['math'] },
-    shikiConfig: { theme: 'dracula', langAlias: { cmd: 'bat' } },
+    shikiConfig: { theme: 'github-dark-default', langAlias: { cmd: 'bat' } },
   },
 });

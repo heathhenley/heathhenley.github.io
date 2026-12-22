@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Prepares a fresh Amp orb to build and preview this Hugo site.
-# Safe to run repeatedly: each step skips work that is already done.
+# Keep the Hugo baseline available alongside the Astro preview.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -48,3 +47,4 @@ install_hugo() {
 
 step "init theme submodule" init_theme
 step "install hugo $HUGO_VERSION" install_hugo
+step "install Astro dependencies" npm ci

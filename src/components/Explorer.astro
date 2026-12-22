@@ -1,0 +1,294 @@
+<div>
+  <div class="stage">
+    <canvas id="plot" aria-label="Newton fractal. Drag the background to pan."></canvas>
+    <div id="markers"></div>
+    <div class="tools">
+      <button id="minus" aria-label="Zoom out">
+        −
+      </button>
+      <button id="plus" aria-label="Zoom in">
+        +
+      </button>
+      <button id="reset" aria-label="Reset" title="Reset">
+        <svg
+          viewBox="0 0 24 24"
+          width="19"
+          height="19"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="caption">
+    <span>
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <path d="M10 1v18M1 10h18M7 4l3-3 3 3M7 16l3 3 3-3M4 7l-3 3 3 3M16 7l3 3-3 3" />
+      </svg>
+      Drag the roots to explore
+    </span>
+    <select id="degree" aria-label="Polynomial">
+      <option value="3">z³ − 1</option>
+      <option value="4">z⁴ − 1</option>
+      <option value="5">z⁵ − 1</option>
+      <option disabled value="0">
+        Custom
+      </option>
+    </select>
+  </div>
+</div>
+<style>
+  .stage {
+    position: relative;
+    height: clamp(350px, 34vw, 460px);
+    border-radius: 15px;
+    background: #242050 url('/projects/newton.webp') center/cover;
+    overflow: clip;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  .tools {
+    display: flex;
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    gap: 6px;
+  }
+  button {
+    font-size: 21px;
+    box-shadow: 0 1px 6px #15122630;
+    background: #fffffff2;
+  }
+  #markers :global(button) {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    background: #211d39;
+    border: 4px solid white;
+    box-shadow:
+      0 0 0 1px #1713314a,
+      0 2px 7px #16123566;
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+  }
+  #markers :global(button)::after {
+    content: '';
+    position: absolute;
+    inset: -16px;
+  }
+  #markers :global(button:is(:hover, :focus-visible)) {
+    outline: 7px solid #ffffff80;
+    outline-offset: 0;
+  }
+  .caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    margin-top: 10px;
+    color: #60606e;
+    gap: 6px;
+  }
+  .caption span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  select {
+    border: 1px solid #d8d8de;
+    border-radius: 7px;
+    padding: 0 10px;
+    height: 44px;
+    font: 14px monospace;
+    background: white;
+    color: #252539;
+  }
+  @media (max-width: 740px) {
+    .stage {
+      height: clamp(290px, 80vw, 380px);
+    }
+    .caption {
+      font-size: 13px;
+    }
+    .tools {
+      top: 10px;
+      right: 10px;
+    }
+  }
+</style>
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('#plot')!;
+  const ctx = canvas.getContext('2d')!;
+  const degree = document.querySelector<HTMLSelectElement>('#degree')!;
+  const markers = document.querySelector('#markers')!;
+  const minus = document.querySelector<HTMLButtonElement>('#minus')!;
+  const plus = document.querySelector<HTMLButtonElement>('#plus')!;
+  const colors = [
+    [255, 146, 102],
+    [141, 125, 255],
+    [54, 75, 175],
+    [44, 200, 164],
+    [242, 98, 154],
+  ];
+  const shadow = [12, 9, 39];
+  type Root = { x: number; y: number; el: HTMLButtonElement };
+  let roots: Root[];
+  let zoom = 1,
+    cx = 0,
+    cy = 0,
+    frame = 0;
+  let drag: PointerEvent | null = null;
+
+  function scale() {
+    return (Math.min(canvas.clientHeight, canvas.clientWidth) * zoom) / 2.95;
+  }
+  function request() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(draw);
+  }
+  function reset(n: number) {
+    zoom = 1;
+    cx = cy = 0;
+    drag = null;
+    degree.value = String(n);
+    markers.replaceChildren();
+    roots = Array.from({ length: n }, (_, i) => {
+      const angle = (i * Math.PI * 2) / n;
+      const el = document.createElement('button');
+      el.setAttribute('aria-label', `Root ${i + 1}, move with arrow keys`);
+      markers.append(el);
+      const root = { x: Math.cos(angle), y: Math.sin(angle), el };
+      bind(el, root);
+      el.onkeydown = (e) => {
+        if (!e.key.startsWith('Arrow')) return;
+        e.preventDefault();
+        moveRoot(
+          root,
+          ((Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')) * 4) / scale(),
+          ((Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown')) * 4) / scale(),
+        );
+      };
+      return root;
+    });
+    request();
+  }
+  function moveRoot(root: Root, dx: number, dy: number) {
+    const w = (canvas.clientWidth / 2 - 12) / scale(),
+      h = (canvas.clientHeight / 2 - 12) / scale();
+    root.x = Math.max(cx - w, Math.min(cx + w, root.x + dx));
+    root.y = Math.max(cy - h, Math.min(cy + h, root.y + dy));
+    degree.value = '0';
+    request();
+  }
+  function bind(el: HTMLElement, root?: Root) {
+    el.onpointerdown = (e) => {
+      if (drag) return;
+      el.setPointerCapture(e.pointerId);
+      drag = e;
+    };
+    el.onpointermove = (e) => {
+      if (drag?.pointerId !== e.pointerId) return;
+      const dx = (e.clientX - drag.clientX) / scale(),
+        dy = (drag.clientY - e.clientY) / scale();
+      drag = e;
+      if (root) moveRoot(root, dx, dy);
+      else {
+        cx -= dx;
+        cy -= dy;
+        request();
+      }
+    };
+    el.onlostpointercapture = () => {
+      drag = null;
+      request();
+    };
+  }
+  function draw() {
+    const s = scale(),
+      width = canvas.clientWidth,
+      height = canvas.clientHeight;
+    for (const root of roots) {
+      const x = width / 2 + (root.x - cx) * s,
+        y = height / 2 - (root.y - cy) * s;
+      root.el.style.left = `${x}px`;
+      root.el.style.top = `${y}px`;
+      root.el.hidden = x < 0 || x > width || y < 0 || y > height;
+    }
+    minus.disabled = zoom <= 0.5;
+    plus.disabled = zoom >= 64;
+    const ratio = drag ? Math.min(0.85, 380 / width) : Math.min(2, 1300 / width);
+    const w = (canvas.width = Math.round(width * ratio)),
+      h = (canvas.height = Math.round(height * ratio));
+    const image = ctx.createImageData(w, h);
+    let p = 0;
+    for (let j = 0; j < h; j++)
+      for (let i = 0; i < w; i++) {
+        let x = cx + (i - w / 2) / (s * ratio),
+          y = cy + (h / 2 - j) / (s * ratio);
+        let k = 0,
+          nearest = 0,
+          distance = Infinity;
+        for (; k < 35; k++) {
+          // For a polynomial specified by its roots, P′/P is the sum of 1/(z-root).
+          let a = 0,
+            b = 0;
+          distance = Infinity;
+          for (let l = 0; l < roots.length; l++) {
+            const u = x - roots[l].x,
+              v = y - roots[l].y,
+              t = u * u + v * v;
+            if (t < distance) {
+              distance = t;
+              nearest = l;
+            }
+            a += u / t;
+            b += v / t;
+          }
+          if (distance < 1e-7) break;
+          const f = 1 / (a * a + b * b);
+          x -= a * f;
+          y -= b * f;
+        }
+        const color = colors[nearest];
+        const steps = k - Math.log2(Math.max(1, -Math.log(Math.max(1e-25, distance)) / 16));
+        const value = Math.min(1, Math.exp((4.6 - steps) * 0.14)),
+          shine = Math.max(0, 1 - steps / 5) * 0.58;
+        for (let l = 0; l < 3; l++)
+          image.data[p++] = shadow[l] * (1 - value) + color[l] * value + (255 - color[l]) * shine;
+        image.data[p++] = 255;
+      }
+    ctx.putImageData(image, 0, 0);
+  }
+  bind(canvas);
+  degree.onchange = () => reset(Number(degree.value));
+  document.querySelector('#reset')!.addEventListener('click', () => reset(roots.length));
+  plus.onclick = () => {
+    zoom = Math.min(64, zoom * 1.6);
+    request();
+  };
+  minus.onclick = () => {
+    zoom = Math.max(0.5, zoom / 1.6);
+    request();
+  };
+  reset(3);
+  new ResizeObserver(request).observe(canvas);
+</script>

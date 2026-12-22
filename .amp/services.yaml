@@ -1,9 +1,11 @@
 services:
   site:
-    # Serve under the portal's public URL so absolute links and live reload work through it.
-    command: >-
-      hugo server --buildDrafts --bind 127.0.0.1 --port "$PORT"
-      --baseURL "$PUBLIC_URL" --appendPort=false --liveReloadPort 443
+    command: npm run dev -- --host 127.0.0.1 --port "$PORT"
     portal:
-      title: Site preview
-      description: Hugo dev server with drafts, rebuilding on every file change.
+      title: Astro live preview
+      description: Rebuilds as you edit and includes drafts.
+  build:
+    command: npm run build && npm run preview -- --host 127.0.0.1 --port "$PORT"
+    portal:
+      title: Astro production preview
+      description: Static build without drafts. Restart this service to rebuild it.

@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Explorer from '../components/Explorer.astro';
+import Projects from '../components/Projects.astro';
+import PostList from '../components/PostList.astro';
+import { posts } from '../lib/blog';
+const recent = (await posts()).slice(0, 5);
+---
+
+<Base title="Heath Henley · Projects & Writing">
+  <section id="explorer">
+    <div>
+      <div class="eyebrow">
+        <svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true">
+          <path
+            d="M0 10Q3 10 5 4T10 10T15 16T20 10L24 10"
+            stroke="currentColor"
+            fill="none"
+            stroke-width="2"
+          />
+        </svg>
+        Interactive experiment
+      </div>
+      <h1>
+        Newton <br />
+        Fractals
+      </h1>
+      <p>
+        Where does Newton’s method take you? Each color shows which root you’ll reach from a
+        different starting point.
+      </p>
+      <a class="link" href="/posts/newton-fractals-are-cool/">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="1.6"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20" />
+        </svg>
+        Read the original post
+      </a>
+    </div>
+    <Explorer />
+  </section>
+  <section>
+    <h2>Selected projects</h2>
+    <Projects />
+  </section>
+  <section>
+    <h2>Writing</h2>
+    <PostList entries={recent} />
+    <a class="link" href="/posts/">
+      All posts
+    </a>
+  </section>
+</Base>
+<style>
+  section {
+    padding: 46px 0 56px;
+  }
+  section + section {
+    border-top: 1px solid var(--line);
+  }
+  #explorer {
+    display: grid;
+    grid-template-columns: 36% 60%;
+    gap: 4%;
+    padding: 56px 0 50px;
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(70px, 7.4vw, 106px);
+    line-height: 0.94;
+    margin: 25px 0;
+    letter-spacing: -0.055em;
+  }
+  p {
+    font-size: 18px;
+    color: #53535f;
+    margin: 0 0 28px;
+    max-width: 350px;
+  }
+  @media (max-width: 900px) {
+    #explorer {
+      grid-template-columns: 39% 58%;
+      gap: 3%;
+    }
+    h1 {
+      font-size: 66px;
+    }
+    p {
+      font-size: 16px;
+    }
+  }
+  @media (max-width: 740px) {
+    #explorer {
+      display: block;
+      padding: 32px 0;
+    }
+    h1 {
+      font-size: clamp(36px, 11.6vw, 72px);
+      margin: 16px 0;
+    }
+    br {
+      display: none;
+    }
+    p {
+      max-width: none;
+      margin-bottom: 14px;
+    }
+    #explorer > div:first-child {
+      margin-bottom: 23px;
+    }
+    section {
+      padding: 32px 0;
+    }
+  }
+</style>
