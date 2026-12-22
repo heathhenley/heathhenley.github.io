@@ -1,8 +1,46 @@
 import { defineConfig } from 'astro/config';
 import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark';
+import { slug } from 'github-slugger';
+import { findAndReplace } from 'mdast-util-find-and-replace';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { visit } from 'unist-util-visit';
+
+function noteLinks() {
+  return (tree, file) => {
+    if (!file.path.replaceAll('\\', '/').includes('/content/notes/')) return;
+
+    findAndReplace(
+      tree,
+      [
+        /(!?)\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/g,
+        (_, embed, target, label) => {
+          if (embed) return { type: 'image', url: target, alt: label ?? '' };
+          const [path, heading] = target.split('#');
+          const name = path.replace(/^notes\//, '').replace(/\.md$/, '');
+          const href = name
+            ? `/notes/${name
+                .split('/')
+                .map((part) => slug(part))
+                .join('/')}/`
+            : '';
+          return {
+            type: 'link',
+            url: href + (heading ? `#${slug(heading)}` : ''),
+            children: [{ type: 'text', value: label ?? (heading || name) }],
+          };
+        },
+      ],
+      { ignore: ['link', 'linkReference'] },
+    );
+
+    const links = new Set();
+    visit(tree, 'link', ({ url }) => {
+      if (url.startsWith('/notes/')) links.add(url.split('#')[0]);
+    });
+    file.data.astro.frontmatter.noteLinks = [...links];
+  };
+}
 
 // Preserve Hugo's video embed and keep links to other posts inside the preview.
 function blogMarkdown() {
@@ -40,7 +78,7 @@ export default defineConfig({
   },
   markdown: {
     processor: unified({
-      remarkPlugins: [blogMarkdown, remarkMath],
+      remarkPlugins: [blogMarkdown, noteLinks, remarkMath],
       // Generate anchors from the original TeX, before KaTeX adds MathML annotations.
       rehypePlugins: [rehypeHeadingIds, [rehypeKatex, { output: 'mathml' }]],
       smartypants: { dashes: 'oldschool' },

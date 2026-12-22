@@ -2,7 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export const siteTitle = 'Blogging by Heath™';
 export type Post = CollectionEntry<'posts'>;
-type Entry = Post | CollectionEntry<'pages' | 'books'>;
+type Entry = Post | CollectionEntry<'pages' | 'books' | 'notes'>;
 
 export function url(entry: Entry) {
   return entry.collection === 'pages' ? `/${entry.id}/` : `/${entry.collection}/${entry.id}/`;

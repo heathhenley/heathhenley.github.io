@@ -8,10 +8,12 @@ export async function GET({ site }: APIContext) {
     ...articles,
     ...(await getCollection('pages', published)),
     ...(await getCollection('books', published)),
+    ...(await getCollection('notes', published)),
   ];
   const lists = [
     '/',
     '/posts/',
+    '/notes/',
     '/books/',
     ...topics(articles).flatMap(({ group, terms }) => [
       `/${group}/`,

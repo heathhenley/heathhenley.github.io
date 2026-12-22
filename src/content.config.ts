@@ -22,6 +22,10 @@ export const collections = {
     loader: glob({ base: './content/books', pattern: '**/*.md' }),
     schema: page,
   }),
+  notes: defineCollection({
+    loader: glob({ base: './content/notes', pattern: '**/*.md' }),
+    schema: page.extend({ tags: terms }),
+  }),
   posts: defineCollection({
     loader: glob({ base: './content/posts', pattern: '**/*.md' }),
     schema: page.extend({

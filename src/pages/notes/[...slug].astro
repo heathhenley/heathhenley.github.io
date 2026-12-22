@@ -1,0 +1,102 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { slug } from 'github-slugger';
+import Base from '../../layouts/Base.astro';
+import ReadingControls from '../../components/ReadingControls.astro';
+import { published, url } from '../../lib/blog';
+import '../../styles/prose.css';
+
+type Note = CollectionEntry<'notes'>;
+interface Props {
+  note: Note;
+  backlinks: Note[];
+}
+export async function getStaticPaths() {
+  const notes = await getCollection('notes', published);
+  const incoming = new Map<string, Note[]>();
+  for (const note of notes) {
+    const { noteLinks } = (await render(note)).remarkPluginFrontmatter;
+    for (const href of noteLinks ?? []) {
+      if (href !== url(note)) incoming.set(href, [...(incoming.get(href) ?? []), note]);
+    }
+  }
+  return notes.map((note) => ({
+    params: { slug: note.id },
+    props: { note, backlinks: incoming.get(url(note)) ?? [] },
+  }));
+}
+const { note, backlinks } = Astro.props;
+const { Content } = await render(note);
+const { title, tags, lastmod } = note.data;
+---
+
+<Base {...note.data} section="Notes" article>
+  <article class="inside list">
+    <div class="eyebrow">
+      <a href="/notes/">Notes</a>
+      {tags[0] && (
+        <>
+          {' '}
+          / <a href={`/notes/#${slug(tags[0])}`}>{tags[0]}</a>
+        </>
+      )}
+    </div>
+    <h1>{title}</h1>
+    {lastmod && (
+      <time datetime={lastmod.toISOString()}>
+        Updated {lastmod.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}
+      </time>
+    )}
+    <ReadingControls />
+    <div class="prose">
+      <Content />
+    </div>
+    {backlinks.length > 0 && (
+      <>
+        <h2>Linked from</h2>
+        {backlinks.map((source) => (
+          <a class="row" href={url(source)}>
+            {source.data.title}
+          </a>
+        ))}
+      </>
+    )}
+    <a class="link" href="/notes/">
+      All notes
+    </a>
+  </article>
+</Base>
+
+<style>
+  time {
+    display: block;
+    margin-bottom: 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .prose {
+    margin-top: 28px;
+  }
+  .prose :global(ul:has(> li > a > img)) {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    font:
+      15px/1.4 Arial,
+      sans-serif;
+  }
+  .prose :global(li > a:has(> img)) {
+    display: block;
+  }
+  .prose :global(li > a > img) {
+    width: 100%;
+    margin: 0 0 10px;
+  }
+  @media (max-width: 740px) {
+    .prose :global(ul:has(> li > a > img)) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
