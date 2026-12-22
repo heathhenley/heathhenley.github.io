@@ -12,15 +12,4 @@ Keep Markdown in `content/` and assets in `static/`. Write inline math as `$x^2$
 
 Create `content/notes/my-note.md`. Only the title is required. The first tag groups the note on `/notes/`, all tags are searchable, and `lastmod` adds an optional updated date. Notes stay out of Latest writing and RSS.
 
-```md
----
-title: Spiral grids
-tags: [math, experiments]
----
-
-See [[knight-spiral|Knight spirals]].
-```
-
-For Obsidian, open `content/` as a vault and set **Files and links → Default location for new attachments** to **Same folder as current file**. Link notes by filename (`[[knight-spiral]]`) or use a path from the notes folder. The target lists incoming links under **Linked from**. Embed images with `![[pattern.png|A spiral grid]]` or `![A spiral grid](./pattern.png)`.
-
 Use `draft: true` for unfinished notes in the live preview. This is a public repository, so keep private notes outside it.
