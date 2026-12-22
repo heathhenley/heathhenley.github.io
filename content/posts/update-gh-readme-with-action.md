@@ -4,9 +4,9 @@ date: 2023-08-29T20:44:26-04:00
 draft: false
 metathumbnail: "/readme_action/github-mark.png"
 description: "Github introduced the option to add profile readme, which is a
-special repository that is used to display a readme on your profile page. This
-is an action that updates the readme dynamically with recent blog posts using a
-simple python script, and a scheduled workflow on github."
+  special repository that is used to display a readme on your profile page. This
+  is an action that updates the readme dynamically with recent blog posts using a
+  simple python script, and a scheduled workflow on github."
 tags: ["github", "python", "action", "CI/CD", "workflow"]
 categories: ["software", "python", "github"]
 keywords: ["github", "python", "action", "CI/CD", "workflow", "CI/CD",

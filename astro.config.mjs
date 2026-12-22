@@ -1,0 +1,41 @@
+import { defineConfig } from 'astro/config';
+import { unified } from '@astrojs/markdown-remark';
+import { visit } from 'unist-util-visit';
+
+// Preserve Hugo's video embed and keep links to other posts inside the preview.
+function blogMarkdown() {
+  return (tree) => {
+    visit(tree, 'link', (node) => {
+      node.url = node.url.replace(/^https:\/\/heathhenley\.dev\/posts\//, '/posts/');
+    });
+    visit(tree, 'paragraph', (node) => {
+      const [child] = node.children;
+      const video = child?.value?.match(/^\{\{< youtube ([\w-]+) >\}\}$/);
+      if (video && node.children.length === 1) {
+        node.data = {
+          hName: 'iframe',
+          hProperties: {
+            src: `https://www.youtube-nocookie.com/embed/${video[1]}`,
+            title: 'YouTube video',
+            loading: 'lazy',
+            allowFullScreen: true,
+          },
+        };
+        node.children = [];
+      }
+    });
+  };
+}
+
+export default defineConfig({
+  site: 'https://heathhenley.dev',
+  publicDir: './static',
+  devToolbar: { enabled: false },
+  server: {
+    allowedHosts: process.env.PUBLIC_URL ? [new URL(process.env.PUBLIC_URL).hostname] : [],
+  },
+  markdown: {
+    processor: unified({ remarkPlugins: [blogMarkdown], smartypants: { dashes: 'oldschool' } }),
+    shikiConfig: { theme: 'dracula', langAlias: { cmd: 'bat' } },
+  },
+});

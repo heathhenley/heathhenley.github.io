@@ -3,7 +3,7 @@ title: "Add Callout Captions to Camtasia 2023"
 date: 2024-01-08T19:14:18-05:00
 draft: false
 description: "Another super niche notes post - add captions from a .srt file to
-a Camtasia 2023 project as callouts so they can be edited and styled."
+  a Camtasia 2023 project as callouts so they can be edited and styled."
 tags: ["python", "camtasia", "video", "notes"]
 categories: ["python", "camtasia", "video", "notes"]
 keywords: ["python", "camtasia", "video", "notes", "callouts", "captions"]

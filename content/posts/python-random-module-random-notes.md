@@ -3,8 +3,8 @@ title: "Random Notes About Python's Random Module"
 date: 2023-12-26T12:10:44-05:00
 draft: false
 description: "Some notes on Python's random module, and why you should use the
-`secrets` module or `os.urandom` for cryptographic applications instead of
-`random`."
+  `secrets` module or `os.urandom` for cryptographic applications instead of
+  `random`."
 tags: ["python", "notes", "software", "software-engineering"]
 categories: ["python", "software", "software-engineering", "notes"]
 keywords: ["random", "os.urandom", "secrets", "python", "software", "software-engineering"]
