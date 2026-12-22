@@ -1,4 +1,10 @@
 ---
+import GitHub from 'bootstrap-icons/icons/github.svg';
+import Bluesky from 'bootstrap-icons/icons/bluesky.svg';
+import LinkedIn from 'bootstrap-icons/icons/linkedin.svg';
+import Instagram from 'bootstrap-icons/icons/instagram.svg';
+import X from 'bootstrap-icons/icons/twitter-x.svg';
+import RSS from 'bootstrap-icons/icons/rss-fill.svg';
 import { siteTitle } from '../lib/blog';
 import '../styles/site.css';
 
@@ -23,6 +29,14 @@ const links = {
   Reading: '/reading/',
   About: '/about/',
 };
+const socials = [
+  { name: 'GitHub', href: 'https://github.com/heathhenley', Icon: GitHub },
+  { name: 'Bluesky', href: 'https://bsky.app/profile/heathhenley.dev', Icon: Bluesky },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/hhenley/', Icon: LinkedIn },
+  { name: 'Instagram', href: 'https://www.instagram.com/keith_with_an_h/', Icon: Instagram },
+  { name: 'X', href: 'https://x.com/Heath_Henley', Icon: X },
+  { name: 'RSS', href: '/index.xml', Icon: RSS },
+];
 ---
 
 <!doctype html>
@@ -121,12 +135,11 @@ const links = {
     <footer>
       <span>© Heath Henley</span>
       <nav aria-label="Social links and RSS">
-        <a href="https://github.com/heathhenley">GitHub</a>
-        <a href="https://bsky.app/profile/heathhenley.dev">Bluesky</a>
-        <a href="https://www.linkedin.com/in/hhenley/">LinkedIn</a>
-        <a href="https://www.instagram.com/keith_with_an_h/">Instagram</a>
-        <a href="https://x.com/Heath_Henley">X</a>
-        <a href="/index.xml">RSS</a>
+        {socials.map(({ name, href, Icon }) => (
+          <a href={href} aria-label={name} title={name}>
+            <Icon width="20" height="20" aria-hidden="true" />
+          </a>
+        ))}
       </nav>
     </footer>
     <script>
