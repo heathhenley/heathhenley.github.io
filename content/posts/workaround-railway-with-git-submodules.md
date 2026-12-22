@@ -1,7 +1,7 @@
 ---
 title: "Notes: Workaround to use Railway with Git Submodules"
 date: 2023-08-31T20:04:45-04:00
-draft: fales
+draft: false
 description: "A quick workaround to use railway.app to deploy a project that
 uses git submodules. Railway doesn't support git submodules yet, so this is a
 quick workaround to get it working / deploying."

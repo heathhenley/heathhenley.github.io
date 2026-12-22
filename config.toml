@@ -36,11 +36,6 @@ theme = "pickles"
     weight = 2
 
 [[menu.main]]
-    name = "Tutoring"
-    url = "/tutoring"
-    weight = 3
-
-[[menu.main]]
     name = "Writing"
     url = "/writing"
     weight = 4

@@ -1,5 +1,5 @@
 ---
-title: No Two Persons
+title: The Mythical Man-Month
 draft: false
 hideDate: true
 ---
