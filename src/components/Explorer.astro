@@ -1,7 +1,15 @@
+---
+interface Props {
+  expanded?: boolean;
+}
+const { expanded } = Astro.props;
+---
+
 <div>
   <div class="stage">
     <canvas id="plot" aria-label="Newton fractal. Drag the background to pan."></canvas>
     <div id="markers"></div>
+    {expanded && <span id="magnification">1×</span>}
     <div class="tools">
       <button id="minus" aria-label="Zoom out">
         −
@@ -37,7 +45,7 @@
       >
         <path d="M10 1v18M1 10h18M7 4l3-3 3 3M7 16l3 3 3-3M4 7l-3 3 3 3M16 7l3 3-3 3" />
       </svg>
-      Drag the roots to explore
+      {expanded ? 'Drag roots · Scroll or pinch to zoom' : 'Drag the roots to explore'}
     </span>
     <select id="degree" aria-label="Polynomial">
       <option value="3">z³ − 1</option>
@@ -64,6 +72,17 @@
     touch-action: none;
     cursor: grab;
   }
+  #magnification {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: #100d30d9;
+    color: white;
+    font: 14px/1.4 monospace;
+    padding: 4px 9px;
+    border-radius: 7px;
+    pointer-events: none;
+  }
   .tools {
     display: flex;
     position: absolute;
@@ -88,6 +107,9 @@
     border-radius: 50%;
     cursor: grab;
     touch-action: none;
+  }
+  #markers :global(button[hidden]) {
+    display: none;
   }
   #markers :global(button)::after {
     content: '';
@@ -141,6 +163,8 @@
   const markers = document.querySelector('#markers')!;
   const minus = document.querySelector<HTMLButtonElement>('#minus')!;
   const plus = document.querySelector<HTMLButtonElement>('#plus')!;
+  const magnification = document.querySelector('#magnification');
+  const maxZoom = magnification ? 4096 : 64;
   const colors = [
     [255, 146, 102],
     [141, 125, 255],
@@ -155,19 +179,45 @@
     cx = 0,
     cy = 0,
     frame = 0;
-  let drag: PointerEvent | null = null;
+  const pointers = new Map<number, PointerEvent>();
+  let draggedRoot: Root | undefined;
 
   function scale() {
     return (Math.min(canvas.clientHeight, canvas.clientWidth) * zoom) / 2.95;
   }
   function request() {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(draw);
+    frame = requestAnimationFrame(() => draw(Boolean(magnification || pointers.size)));
+  }
+  function zoomBy(factor: number, x = 0, y = 0) {
+    const oldScale = scale();
+    zoom = Math.max(0.5, Math.min(maxZoom, zoom * factor));
+    // Keep the point under the cursor or pinch midpoint fixed on the screen.
+    const shift = 1 / oldScale - 1 / scale();
+    cx += x * shift;
+    cy -= y * shift;
+    request();
+  }
+  if (magnification) {
+    canvas.parentElement!.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const box = canvas.getBoundingClientRect();
+        const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.height : 1);
+        zoomBy(
+          2 ** Math.max(-1, Math.min(1, -delta / (e.ctrlKey ? 60 : 240))),
+          e.clientX - box.left - box.width / 2,
+          e.clientY - box.top - box.height / 2,
+        );
+      },
+      { passive: false },
+    );
   }
   function reset(n: number) {
     zoom = 1;
     cx = cy = 0;
-    drag = null;
+    pointers.clear();
     degree.value = String(n);
     markers.replaceChildren();
     roots = Array.from({ length: n }, (_, i) => {
@@ -200,28 +250,43 @@
   }
   function bind(el: HTMLElement, root?: Root) {
     el.onpointerdown = (e) => {
-      if (drag) return;
+      if (pointers.size >= (magnification ? 2 : 1)) return;
       el.setPointerCapture(e.pointerId);
-      drag = e;
+      draggedRoot = pointers.size ? undefined : root;
+      pointers.set(e.pointerId, e);
     };
     el.onpointermove = (e) => {
-      if (drag?.pointerId !== e.pointerId) return;
-      const dx = (e.clientX - drag.clientX) / scale(),
-        dy = (drag.clientY - e.clientY) / scale();
-      drag = e;
-      if (root) moveRoot(root, dx, dy);
+      const prev = pointers.get(e.pointerId);
+      if (!prev) return;
+      pointers.set(e.pointerId, e);
+      const dx = (e.clientX - prev.clientX) / scale(),
+        dy = (prev.clientY - e.clientY) / scale();
+      if (pointers.size === 2) {
+        const [a, b] = pointers.values();
+        const other = a === e ? b : a;
+        const distance = (p: PointerEvent) =>
+          Math.hypot(p.clientX - other.clientX, p.clientY - other.clientY);
+        const box = canvas.getBoundingClientRect();
+        cx -= dx / 2;
+        cy -= dy / 2;
+        zoomBy(
+          Math.max(1, distance(e)) / Math.max(1, distance(prev)),
+          (e.clientX + other.clientX - box.width) / 2 - box.left,
+          (e.clientY + other.clientY - box.height) / 2 - box.top,
+        );
+      } else if (draggedRoot) moveRoot(draggedRoot, dx, dy);
       else {
         cx -= dx;
         cy -= dy;
         request();
       }
     };
-    el.onlostpointercapture = () => {
-      drag = null;
+    el.onlostpointercapture = (e) => {
+      pointers.delete(e.pointerId);
       request();
     };
   }
-  function draw() {
+  function draw(preview: boolean) {
     const s = scale(),
       width = canvas.clientWidth,
       height = canvas.clientHeight;
@@ -234,61 +299,118 @@
       root.el.hidden = x < 0 || x > width || y < 0 || y > height;
     }
     minus.disabled = zoom <= 0.5;
-    plus.disabled = zoom >= 64;
-    const ratio = drag ? Math.min(0.85, 380 / width) : Math.min(2, 1300 / width);
-    const w = (canvas.width = Math.round(width * ratio)),
-      h = (canvas.height = Math.round(height * ratio));
+    plus.disabled = zoom >= maxZoom;
+    if (magnification) magnification.textContent = `${Number(zoom.toFixed(zoom < 10 ? 1 : 0))}×`;
+    const n = roots.length;
+    // Near zero, zⁿ − 1 takes more steps per doubling as the degree increases.
+    const depth = magnification ? Math.max(0, Math.log2(zoom)) : 0;
+    const limit = 35 + Math.ceil(depth * n * (n - 1));
+    const preset = depth > 0 && degree.value !== '0';
+    const shrink = (n - 1) / n;
+    const far = Number.EPSILON ** (-2 / n);
+    // Bound the work per gesture, then refine the last preview at full resolution.
+    const ratio = preview
+      ? Math.min(0.85, 380 / width, Math.sqrt(4_000_000 / (width * height * limit)))
+      : Math.min(2, 1300 / width);
+    const w = Math.round(width * ratio),
+      h = Math.round(height * ratio);
     const image = ctx.createImageData(w, h);
-    let p = 0;
-    for (let j = 0; j < h; j++)
-      for (let i = 0; i < w; i++) {
-        let x = cx + (i - w / 2) / (s * ratio),
-          y = cy + (h / 2 - j) / (s * ratio);
-        let k = 0,
-          nearest = 0,
-          distance = Infinity;
-        for (; k < 35; k++) {
-          // For a polynomial specified by its roots, P′/P is the sum of 1/(z-root).
-          let a = 0,
-            b = 0;
-          distance = Infinity;
-          for (let l = 0; l < roots.length; l++) {
-            const u = x - roots[l].x,
-              v = y - roots[l].y,
-              t = u * u + v * v;
-            if (t < distance) {
-              distance = t;
-              nearest = l;
-            }
-            a += u / t;
-            b += v / t;
+    const steps = new Float32Array(w * h);
+    let total = 0,
+      converged = 0;
+    function sample(x: number, y: number, p: number) {
+      let k = 0,
+        nearest = 0,
+        distance = Infinity;
+      for (; k < limit; k++) {
+        // Away from the unit circle the preset roots cannot be within tolerance.
+        // The direct formula also avoids cancellation in the root sum near zero.
+        const radiusSquared = x * x + y * y;
+        if (preset && Math.abs(radiusSquared - 1) > 0.001) {
+          if (x === 0 && y === 0) break;
+          // For very large |z|, the reciprocal term is below floating-point precision.
+          if (radiusSquared > far) {
+            x *= shrink;
+            y *= shrink;
+            continue;
           }
-          if (distance < 1e-7) break;
-          const f = 1 / (a * a + b * b);
-          x -= a * f;
-          y -= b * f;
+          let re = x,
+            im = y;
+          for (let power = 2; power < n; power++) {
+            const next = re * x - im * y;
+            im = re * y + im * x;
+            re = next;
+          }
+          const denom = re * re + im * im;
+          x = ((n - 1) * x + re / denom) / n;
+          y = ((n - 1) * y - im / denom) / n;
+          continue;
         }
-        const color = colors[nearest];
-        const steps = k - Math.log2(Math.max(1, -Math.log(Math.max(1e-25, distance)) / 16));
-        const value = Math.min(1, Math.exp((4.6 - steps) * 0.14)),
-          shine = Math.max(0, 1 - steps / 5) * 0.58;
-        for (let l = 0; l < 3; l++)
-          image.data[p++] = shadow[l] * (1 - value) + color[l] * value + (255 - color[l]) * shine;
-        image.data[p++] = 255;
+        // For a polynomial specified by its roots, P′/P is the sum of 1/(z-root).
+        let a = 0,
+          b = 0;
+        distance = Infinity;
+        for (let l = 0; l < roots.length; l++) {
+          const u = x - roots[l].x,
+            v = y - roots[l].y,
+            t = u * u + v * v;
+          if (t < distance) {
+            distance = t;
+            nearest = l;
+          }
+          a += u / t;
+          b += v / t;
+        }
+        if (distance < 1e-7) break;
+        const f = 1 / (a * a + b * b);
+        x -= a * f;
+        y -= b * f;
       }
-    ctx.putImageData(image, 0, 0);
+      // Hold the root index in the red channel until we know the exposure.
+      image.data[p * 4] = nearest;
+      if (distance < 1e-7 || !depth) {
+        steps[p] = k - Math.log2(Math.max(1, -Math.log(Math.max(1e-25, distance)) / 16));
+        total += steps[p];
+        converged++;
+      } else steps[p] = Infinity;
+    }
+
+    let row = 0;
+    function drawRows() {
+      const deadline = performance.now() + 12;
+      for (; row < h; row++) {
+        // Leave the preview visible and let new gestures cancel the detailed pass.
+        if (!preview && magnification && performance.now() >= deadline) {
+          frame = requestAnimationFrame(drawRows);
+          return;
+        }
+        const y = cy + (h / 2 - row) / (s * ratio);
+        for (let i = 0; i < w; i++) sample(cx + (i - w / 2) / (s * ratio), y, row * w + i);
+      }
+      // Expose detail even when every visible point takes many iterations.
+      const offset = depth ? Math.max(0, total / Math.max(1, converged) - 8) : 0;
+      for (let i = 0; i < steps.length; i++) {
+        const color = colors[image.data[i * 4]];
+        const count = Math.max(0, steps[i] - offset);
+        const value = Math.min(1, Math.exp((4.6 - count) * 0.14)),
+          shine = Math.max(0, 1 - count / 5) * 0.58;
+        for (let l = 0; l < 3; l++)
+          image.data[i * 4 + l] =
+            shadow[l] * (1 - value) + color[l] * value + (255 - color[l]) * shine;
+        image.data[i * 4 + 3] = 255;
+      }
+      canvas.width = w;
+      canvas.height = h;
+      ctx.putImageData(image, 0, 0);
+      if (preview && !pointers.size) frame = requestAnimationFrame(() => draw(false));
+    }
+    drawRows();
   }
   bind(canvas);
   degree.onchange = () => reset(Number(degree.value));
   document.querySelector('#reset')!.addEventListener('click', () => reset(roots.length));
-  plus.onclick = () => {
-    zoom = Math.min(64, zoom * 1.6);
-    request();
-  };
-  minus.onclick = () => {
-    zoom = Math.max(0.5, zoom / 1.6);
-    request();
-  };
+  plus.onclick = () => zoomBy(1.6);
+  minus.onclick = () => zoomBy(1 / 1.6);
   reset(3);
   new ResizeObserver(request).observe(canvas);
 </script>
