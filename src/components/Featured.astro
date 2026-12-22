@@ -1,10 +1,10 @@
 ---
-const projects = [
+const featured = [
   {
-    slug: 'simple-wreck-map',
-    art: 'map',
-    title: 'New England Shipwreck Map',
-    description: 'Explore wrecks in Narragansett Bay and beyond on an interactive map.',
+    slug: 'pg-tuple-compare-switch',
+    art: 'postgres',
+    title: 'A 100× faster PostgreSQL query',
+    description: 'How comparing two columns as a pair let Postgres skip thousands of rows.',
   },
   {
     slug: 'dice-game-optimal',
@@ -24,11 +24,11 @@ const projects = [
 ---
 
 <div class="grid">
-  {projects.map((project) => (
-    <a href={`/posts/${project.slug}/`}>
-      <img src={`/projects/${project.art}.webp`} alt="" width="740" height="400" />
-      <strong>{project.title}</strong>
-      <p>{project.description}</p>
+  {featured.map((post) => (
+    <a href={`/posts/${post.slug}/`}>
+      <img src={`/projects/${post.art}.webp`} alt="" width="740" height="400" />
+      <strong>{post.title}</strong>
+      <p>{post.description}</p>
     </a>
   ))}
 </div>

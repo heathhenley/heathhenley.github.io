@@ -11,7 +11,6 @@ export async function GET({ site }: APIContext) {
   ];
   const lists = [
     '/',
-    '/projects/',
     '/posts/',
     '/books/',
     ...topics(articles).flatMap(({ group, terms }) => [
