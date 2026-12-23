@@ -1,6 +1,6 @@
 # heathhenley.github.io
 
-The redesign runs on [Astro](https://astro.build/). Production still uses Hugo on `main`.
+This site runs on [Astro](https://astro.build/). GitHub Actions checks and builds branch pushes and pull requests with Node.js 24. Only a push to `main` publishes `dist/` to the `gh-pages` branch. Keep `static/CNAME`, `static/.nojekyll` and `static/.well-known/` in the published site so the custom domain, Astro assets and domain verification keep working.
 
 With Node.js 22.23.4 or newer, run `npm ci`, then `npm run dev` to preview edits, drafts and future posts. Run `npm run check` and `npm run build`, then `npm run preview` to serve the static site from `dist/` without drafts or future posts.
 

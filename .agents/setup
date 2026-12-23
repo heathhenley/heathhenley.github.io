@@ -1,50 +1,6 @@
 #!/usr/bin/env bash
-# Keep the Hugo baseline available alongside the Astro preview.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-
-# Keep in sync with hugo-version in .github/workflows/gh-pages.yml.
-HUGO_VERSION=0.118.2
-BIN_DIR="$HOME/.local/bin"
-
-step() {
-  local name=$1
-  shift
-  local start=$SECONDS
-  echo "==> $name"
-  "$@"
-  echo "<== $name ($((SECONDS - start))s)"
-}
-
-init_theme() {
-  # The pickles theme is a git submodule; Hugo cannot build without it.
-  git submodule sync --recursive --quiet
-  git submodule update --init --recursive
-}
-
-install_hugo() {
-  if [[ -x "$BIN_DIR/hugo" ]] && "$BIN_DIR/hugo" version | grep -Fq "v$HUGO_VERSION-"; then
-    echo "hugo $HUGO_VERSION already installed"
-    return
-  fi
-  local arch
-  case "$(uname -m)" in
-    x86_64) arch=amd64 ;;
-    aarch64 | arm64) arch=arm64 ;;
-    *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
-  esac
-  local tmp
-  tmp=$(mktemp -d)
-  curl -fsSL --compressed -o "$tmp/hugo.tar.gz" \
-    "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-${arch}.tar.gz"
-  tar -xzf "$tmp/hugo.tar.gz" -C "$tmp" hugo
-  mkdir -p "$BIN_DIR"
-  install -m 0755 "$tmp/hugo" "$BIN_DIR/hugo"
-  rm -rf "$tmp"
-  "$BIN_DIR/hugo" version
-}
-
-step "init theme submodule" init_theme
-step "install hugo $HUGO_VERSION" install_hugo
-step "install Astro dependencies" npm ci
+echo 'Installing Astro dependencies'
+time npm ci --prefer-offline --no-audit --no-fund

@@ -1,7 +1,5 @@
 # heathhenley.github.io
 
-Hugo blog using the `pickles` theme (git submodule in `themes/pickles`). Pushes to `main` build with Hugo 0.118.2 and deploy to GitHub Pages (`.github/workflows/gh-pages.yml`).
-
-- Setup: `.agents/setup` initializes the theme submodule and installs Hugo 0.118.2 to `~/.local/bin`. Keep its `HUGO_VERSION` in sync with the workflow.
-- Build: `hugo --minify` writes the site to `public/`, as CI does. A clean build with no errors or warnings is the check.
-- Preview: `amp orb services ensure` starts the `site` service from `.amp/services.yaml` (Hugo dev server with drafts) and prints its portal URL.
+- Build the Astro site with `npm ci`, `npm run check`, then `npm run build`, as CI does. Only pushes to `main` publish `dist/` to `gh-pages`.
+- Run `amp orb services ensure` for both previews. `site` includes drafts and future posts. Refresh the static preview with `amp orb service restart build`.
+- Keep existing post URLs and RSS item GUIDs stable. Notes can reference posts without moving them out of `content/posts/`.
