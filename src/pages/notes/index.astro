@@ -27,7 +27,7 @@ const description = 'Random notes and things I might come back to';
   <div class="inside list">
     <h1>Notes</h1>
     <p>{description}</p>
-    <label hidden>
+    <label>
       <Search width="18" height="18" aria-hidden="true" />
       <input type="search" aria-label="Search notes" placeholder="Search by title or topic" />
     </label>
@@ -52,7 +52,6 @@ const description = 'Random notes and things I might come back to';
   const input = document.querySelector<HTMLInputElement>('input[type=search]')!;
   const status = document.querySelector<HTMLElement>('[role=status]')!;
   const groups = document.querySelectorAll<HTMLElement>('main section');
-  input.parentElement!.hidden = false;
   function filter() {
     const query = input.value.trim().toLowerCase();
     let count = 0;
@@ -86,6 +85,11 @@ const description = 'Random notes and things I might come back to';
     padding: 0 16px;
     color: var(--muted);
     background: var(--control);
+  }
+  @media (scripting: none) {
+    label {
+      display: none;
+    }
   }
   label:focus-within {
     outline: 2px solid var(--accent);
