@@ -13,6 +13,7 @@ interface Props {
   title: string;
   description?: string;
   metathumbnail?: string;
+  canonicalPath?: string;
   article?: boolean;
   section?: string;
 }
@@ -20,11 +21,12 @@ const {
   title,
   article,
   section,
+  canonicalPath = Astro.url.pathname,
   description = 'Chemical Engineer turned Software Engineer writing about Python, C++, computer simulation methods, full stack application development, CI/CD, travel, and whatever else comes up that seems worth sharing.',
   metathumbnail = '/og_image_main.png',
 } = Astro.props;
 const image = new URL(metathumbnail, Astro.site);
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const canonical = new URL(canonicalPath, Astro.site);
 const links = {
   Writing: '/posts/',
   Notes: '/notes/',
@@ -74,6 +76,22 @@ const socials = [
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description.slice(0, 200)} />
     <meta name="twitter:image" content={image.href} />
+    <script define:vars={{ siteOrigin: Astro.site?.origin }}>
+      // Static previews serve the same build as Pages. Only count visits on the live site.
+      if (location.origin === siteOrigin) {
+        const id = 'G-LHHPTPJRGL';
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          window.dataLayer.push(arguments);
+        };
+        window.gtag('js', new Date());
+        window.gtag('config', id);
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+        document.head.append(tag);
+      }
+    </script>
   </head>
   <body id="top">
     <header>
