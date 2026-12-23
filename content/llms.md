@@ -2,9 +2,6 @@
 title: "LLM Disclaimer"
 date: 2026-12-23T10:22:00-04:00
 ---
-
-## LLM Use Disclaimer
-
 **TL;DR** - I don't believe in using them to write things that I want another
 human (hopefully) to read. So none of the text on this "blog" is authored by an
 LLM. I do believe in using them to get things done, and maybe controversially,
@@ -29,14 +26,18 @@ and I still believe part of our job as software engineers, as it's clearly no
 longer typing code, is to as always be aware of and manage that balance.
 
 That said - one thing I miss a lot about pre-LLM development is that feeling of
-focuing in and working on detailed feature/bug/design/etc. Current state of
+focusing in and working on detailed feature/bug/design/etc. Current state of
 things mostly involves kicking off a bunch of agents, reviewing what they come
-back with and iterating. A lot more context switching and less focusesd work.
-Since I'm kind of a dork, I'm getting that other places - writing artisinal
-code as it were, or playing with hardware for random home automation projects
-(did I really need accelerometers on my washer/dryer?), writing, etc. 
+back with and iterating. A lot more context switching and less focused work.
+It's not easier, I actually think it's harder in some ways. Constantly
+reviewing code is hard and there are no more "breaks" where you're just
+implementing something that you've already decideed on. It's all deciding and
+reviewing now. Since I'm kind of a dork, I'm getting that focus feeling other
+places - writing artisinal code as it were, or playing with hardware for random
+home automation projects (did I really need accelerometers on my
+washer/dryer?), writing, etc. 
 
-In the past my motiviations for writing were to explain or clear something up,
+In the past my motivations for writing were to explain or clear something up,
 save someone some time in the future, or just because I thought the topic was
 interesting. I think now in the future, it will only be the last part - just
 something I thought was interesting. With the hope that maybe someone who
@@ -45,7 +46,7 @@ guess could involve asking an LLM for interactive visuals and explanation etc.
 Obscure tricks or config things, simple explainers etc, I'm not sure what the
 outlook is for those (actually I'm pretty sure it's bad).
 
-So if you're reading writing on this site - I wrote it - for better or worse. I
+So if you're reading writing on this site - I wrote it - for better or worse. If
 you're reading code I'm giving as an example, or code I wrote to learn
 something - I wrote it - for better or worse.
 
