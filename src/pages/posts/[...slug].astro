@@ -4,7 +4,6 @@ import { posts, termPath, url, type Post } from '../../lib/blog';
 import Base from '../../layouts/Base.astro';
 import ReadingControls from '../../components/ReadingControls.astro';
 import Banner from '../../components/Banner.astro';
-import Comments from '../../components/Comments.astro';
 import '../../styles/prose.css';
 
 export async function getStaticPaths() {
@@ -21,7 +20,7 @@ interface Props {
 }
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, categories, date, hideDate, tags, bluesky_id } = post.data;
+const { title, categories, date, hideDate, tags } = post.data;
 const sections = headings.some((h) => h.depth <= 2)
   ? headings.filter((h) => h.depth <= 3)
   : headings;
@@ -59,7 +58,6 @@ const minutes = Math.max(1, Math.ceil((post.body ?? '').trim().split(/\s+/).leng
           <a href={`/${termPath('tags', tag)}/`}>#{tag}</a>
         ))}
       </div>
-      {bluesky_id && <Comments id={bluesky_id} />}
       <nav class="next" aria-label="Adjacent posts">
         {newer && (
           <a href={url(newer)}>

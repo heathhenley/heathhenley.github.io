@@ -33,7 +33,6 @@ export const collections = {
       tags: terms,
       categories: terms,
       keywords: terms,
-      bluesky_id: z.string().optional(),
     }),
   }),
 };
