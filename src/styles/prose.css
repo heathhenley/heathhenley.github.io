@@ -101,7 +101,11 @@
 .prose .katex {
   display: inline-block;
   max-width: 100%;
+  /* Leave room for math glyphs without changing the surrounding line spacing. */
+  padding-block: 0.2em;
+  margin-block: -0.2em;
   overflow-x: auto;
+  overflow-y: hidden;
   vertical-align: middle;
 }
 .prose .katex:has(math[display='block']) {
