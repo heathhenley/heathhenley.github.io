@@ -31,9 +31,9 @@ things mostly involves kicking off a bunch of agents, reviewing what they come
 back with and iterating. A lot more context switching and less focused work.
 It's not easier, I actually think it's harder in some ways. Constantly
 reviewing code is hard and there are no more "breaks" where you're just
-implementing something that you've already decideed on. It's all deciding and
+implementing something that you've already decided on. It's all deciding and
 reviewing now. Since I'm kind of a dork, I'm getting that focus feeling other
-places - writing artisinal code as it were, or playing with hardware for random
+places - writing artesanal code as it were, or playing with hardware for random
 home automation projects (did I really need accelerometers on my
 washer/dryer?), writing, etc. 
 
