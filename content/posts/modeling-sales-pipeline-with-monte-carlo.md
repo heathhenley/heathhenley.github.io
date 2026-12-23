@@ -152,7 +152,7 @@ def perform_mc_sim(op_dist, transition_matrix):
 ```
 The script keeps going and move opportunities around until all of them end up in either "Closed Lost" or "Closed Won". It also creates an [an animation](https://www.youtube.com/watch?v=O8SJTLDscNg) of the evolution of the distribution of opportunities over time:
 
-{{< youtube O8SJTLDscNg >}}
+<iframe src="https://www.youtube-nocookie.com/embed/O8SJTLDscNg" title="YouTube video" loading="lazy" allowfullscreen></iframe>
 
 If we run it 1000 times, we get the following stats for the overall probability of an opportunity ending in "Closed Won", given the starting distribution of opportunities and the approximate transition probabilities:
 

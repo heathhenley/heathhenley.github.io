@@ -1,7 +1,5 @@
 .obsidian
 .vscode
-.hugo*.lock
-/public/
 .amp/portals/
 node_modules/
 dist/
