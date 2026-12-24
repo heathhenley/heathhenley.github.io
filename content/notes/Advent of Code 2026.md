@@ -13,7 +13,7 @@ Solutions are all in [the repo](https://github.com/heathhenley/AOC/tree/main/202
 
 Not as much new this year for me as there has been in the previous years. Except maybe the "constraint relaxation" type problems were kind of new compared to previous years that I remember. I used it for the square grid problem (we didn't have to but I didn't realize that) - and then for the problem with the traces - which that one I think you did actually need it or actual backtracking to solve. 
 
-Day 12 was heard to difficult to grok - so much for a softball on the last day!
+Day 12 was hard and generally difficult to grok - so much for a softball on the last day!
 
 Learned a ton about rust implementation / details - nothing quite like turning off LLM completion to make you learn the syntax of new language. Inline type hints in zed though were really helpful to sorting that stuff out.
 
