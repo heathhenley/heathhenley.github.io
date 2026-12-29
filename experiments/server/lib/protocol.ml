@@ -3,7 +3,7 @@ type client_op =
   | Delete of { index : int }
 [@@deriving yojson]
 
-type client_msg = Edit of { base_revision : int; operation : client_op }
+type client_msg = Edit of { rev: int; op: client_op }
 [@@deriving yojson]
 
 type server_msg =
@@ -30,3 +30,8 @@ let decode_client_msg str =
     |> Yojson.Safe.from_string
     |> client_msg_of_yojson
   with Yojson.Json_error msg -> Error msg
+
+let of_operation = function
+  | Operation.Insert { index; char; _ } -> Some (Insert { index; char })
+  | Operation.Delete { index } -> Some (Delete { index })
+  | Operation.Noop -> None

@@ -6,6 +6,12 @@ type t =
 
 type error = Out_of_bounds of int | Invalid_char of char [@@deriving yojson]
 
+let string_of_error = function
+  | Out_of_bounds index ->
+      Printf.sprintf "Index %d out of bounds" index
+  | Invalid_char c ->
+      Printf.sprintf "Invalid character: %C" c
+
 let valid_char c =
   let code = Char.code c in
   (code >= 32 && code <= 126) || c = '\n' || c = '\t'

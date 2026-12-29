@@ -12,6 +12,8 @@ let add ws =
   incr next_id;
   client
 
+let remove ws = clients := List.filter (fun x -> x.ws != ws) !clients
+
 let send_welcome client =
   let welcome =
     Protocol.Welcome
@@ -23,22 +25,39 @@ let send_welcome client =
   in
   Dream.send client.ws (Protocol.encode_server_msg welcome)
 
-let remove ws = clients := List.filter (fun x -> x.ws != ws) !clients
-
 let broadcast msg =
   Lwt_list.iter_p (fun client -> Dream.send client.ws msg) !clients
 
-let rec recv_loop ws =
-  Lwt.bind (Dream.receive ws) (fun msg ->
-      match msg with
-      | None -> Lwt.return_unit
-      | Some msg -> Lwt.bind (broadcast msg) (fun () -> recv_loop ws))
+let send_error client msg =
+  let error = Protocol.Error_message msg in
+  Dream.send client.ws (Protocol.encode_server_msg error)
+
+let handle_msg client msg =
+  match Protocol.decode_client_msg msg with
+  | Error e -> send_error client e
+  | Ok (Protocol.Edit { rev; op }) -> (
+      let client_id = string_of_int client.client_id in
+      let op = Protocol.to_operation ~client_id op in
+      match Ot_doc.accept !doc ~base_rev:rev op with
+      | Error e -> send_error client (Ot_doc.string_of_error e)
+      | Ok (updated, transformed_op) ->
+          doc := updated;
+          let resp =
+            Protocol.Accepted
+              { client_id; op = transformed_op; rev = Ot_doc.rev !doc }
+          in
+          broadcast (Protocol.encode_server_msg resp))
+
+let rec recv_loop client =
+  Lwt.bind (Dream.receive client.ws) (function
+    | None -> Lwt.return_unit
+    | Some msg -> Lwt.bind (handle_msg client msg) (fun () -> recv_loop client))
 
 let handle_ws ws =
   Lwt.finalize
     (fun () ->
       let client = add ws in
-      Lwt.bind (send_welcome client) (fun () -> recv_loop ws))
+      Lwt.bind (send_welcome client) (fun () -> recv_loop client))
     (fun () ->
       remove ws;
       Lwt.return_unit)

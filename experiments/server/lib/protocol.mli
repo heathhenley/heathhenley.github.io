@@ -5,8 +5,8 @@ type client_op =
 
 type client_msg=
   | Edit of {
-      base_revision : int;
-      operation : client_op;
+      rev : int;
+      op: client_op;
     }
 [@@deriving yojson]
 
@@ -26,7 +26,11 @@ type server_msg =
 
 
 
+val decode_client_msg : string -> (client_msg, string) result
 val encode_client_msg : client_msg -> string
 
 val decode_server_msg : string -> (server_msg, string) result
 val encode_server_msg : server_msg -> string
+
+val to_operation : client_id:string -> client_op -> Operation.t
+val of_operation : Operation.t -> client_op option

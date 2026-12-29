@@ -1,6 +1,12 @@
 type t = { content : string; rev : int; hist : Operation.t list }
 type error = Invalid_rev of int | Invalid_op of Operation.error
 
+let string_of_error = function
+  | Invalid_rev rev ->
+      Printf.sprintf "Invalid revision: %d" rev
+  | Invalid_op err ->
+      Operation.string_of_error err
+
 let doc_of_str s = { content = s; rev = 0; hist = [] }
 let str_of_doc doc = doc.content
 let rev doc = doc.rev
