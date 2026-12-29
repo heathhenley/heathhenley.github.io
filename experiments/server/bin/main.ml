@@ -1,16 +1,25 @@
 open Server
 
-type client = { client_id : int; ws : Dream.websocket }
+type client = { client_id : int; ws : Dream.websocket; send : string -> unit }
 
+(* todo
+- mutable state all together
+- what need(s) mutex? (i think nothing yet with one
+  thread even with async - check)
+*)
 let doc = ref (Ot_doc.doc_of_str "Hello world!")
 let next_id = ref 0
 let clients : client list ref = ref []
 
 let add ws =
-  let client = { ws; client_id = !next_id } in
+  (* Dream drops a pending message if another send starts on the same socket,
+     so each client has a queue that send_loop drains one message at a time. *)
+  let outgoing, push = Lwt_stream.create () in
+  let send msg = push (Some msg) in
+  let client = { ws; client_id = !next_id; send } in
   clients := client :: !clients;
   incr next_id;
-  client
+  (client, outgoing)
 
 let remove ws = clients := List.filter (fun x -> x.ws != ws) !clients
 
@@ -23,14 +32,13 @@ let send_welcome client =
         rev = Ot_doc.rev !doc;
       }
   in
-  Dream.send client.ws (Protocol.encode_server_msg welcome)
+  client.send (Protocol.encode_server_msg welcome)
 
-let broadcast msg =
-  Lwt_list.iter_p (fun client -> Dream.send client.ws msg) !clients
+let broadcast msg = List.iter (fun client -> client.send msg) !clients
 
 let send_error client msg =
   let error = Protocol.Error_message msg in
-  Dream.send client.ws (Protocol.encode_server_msg error)
+  client.send (Protocol.encode_server_msg error)
 
 let handle_msg client msg =
   match Protocol.decode_client_msg msg with
@@ -51,13 +59,20 @@ let handle_msg client msg =
 let rec recv_loop client =
   Lwt.bind (Dream.receive client.ws) (function
     | None -> Lwt.return_unit
-    | Some msg -> Lwt.bind (handle_msg client msg) (fun () -> recv_loop client))
+    | Some msg ->
+        handle_msg client msg;
+        recv_loop client)
+
+let send_loop client outgoing =
+  Lwt_stream.iter_s (Dream.send client.ws) outgoing
 
 let handle_ws ws =
   Lwt.finalize
     (fun () ->
-      let client = add ws in
-      Lwt.bind (send_welcome client) (fun () -> recv_loop client))
+      let client, outgoing = add ws in
+      (* no Lwt bind since add, so the snapshot precedes any later broadcast *)
+      send_welcome client;
+      Lwt.pick [ recv_loop client; send_loop client outgoing ])
     (fun () ->
       remove ws;
       Lwt.return_unit)
@@ -67,7 +82,9 @@ let () =
   @@ Dream.logger
   @@ Dream.router
        [
-         Dream.get "/" (fun _ -> Dream.html "OT server is running");
+         Dream.get "/" (Dream.from_filesystem "public" "index.html");
+         Dream.get "/collab.js"
+           (Dream.from_filesystem "_build/default/browser" "bindings.bc.js");
          (* close false is a workaround for (i think) Dream #467
             https://github.com/camlworks/dream/issues/467 *)
          Dream.get "/ws" (fun _ -> Dream.websocket ~close:false handle_ws);

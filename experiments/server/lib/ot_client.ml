@@ -9,7 +9,11 @@ type t = {
   sync_state : sync_state;
 }
 
-type transition = { state : t; outgoing : Protocol.client_msg option }
+type transition = {
+  state : t;
+  outgoing : Protocol.client_msg option;
+  applied : Operation.t;
+}
 
 type error =
   | Invalid_op of Operation.error
@@ -20,6 +24,7 @@ let create ~client_id ~rev ~content =
   { client_id; content; rev; sync_state = Synchronized }
 
 let content client = client.content
+let is_synchronized client = client.sync_state = Synchronized
 
 let local_edit client op =
   let operation = Protocol.to_operation ~client_id:client.client_id op in
@@ -36,13 +41,14 @@ let local_edit client op =
             {
               state = updated;
               outgoing = Some (Protocol.Edit { rev = client.rev; op });
+              applied = operation;
             }
       | Awaiting_ack { outstanding; buffer } ->
           let sync_state =
             Awaiting_ack { outstanding; buffer = buffer @ [ operation ] }
           in
           let updated = { client with content; sync_state } in
-          Ok { state = updated; outgoing = None })
+          Ok { state = updated; outgoing = None; applied = operation })
 
 let transform_pair incoming pending =
   let incoming' = Operation.transform incoming pending in
@@ -69,6 +75,7 @@ let handle_ack client rev =
             {
               state = { client with rev; sync_state = Synchronized };
               outgoing = None;
+              applied = Operation.Noop;
             }
       | Some (outstanding, op, buffer) ->
           let sync_state = Awaiting_ack { outstanding; buffer } in
@@ -76,6 +83,7 @@ let handle_ack client rev =
             {
               state = { client with rev; sync_state };
               outgoing = Some (Protocol.Edit { rev; op });
+              applied = Operation.Noop;
             })
 
 let accept client ~client_id ~rev op =
@@ -95,7 +103,12 @@ let accept client ~client_id ~rev op =
     match Operation.apply client.content incoming with
     | Error e -> Error (Invalid_op e)
     | Ok content ->
-        Ok { state = { client with content; rev; sync_state }; outgoing = None }
+        Ok
+          {
+            state = { client with content; rev; sync_state };
+            outgoing = None;
+            applied = incoming;
+          }
 
 
 let rev client = client.rev

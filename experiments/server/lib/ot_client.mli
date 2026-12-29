@@ -8,6 +8,7 @@ type error =
 type transition = {
   state : t;
   outgoing : Protocol.client_msg option;
+  applied : Operation.t;
 }
 
 val create :
@@ -19,6 +20,8 @@ val create :
 val content : t -> string
 
 val rev : t -> int
+
+val is_synchronized : t -> bool
 
 val local_edit :
   t ->

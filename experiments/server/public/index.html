@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OT Playground</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+      body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+      header, .bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; }
+      header { justify-content: space-between; }
+      h1 { font-size: 1.5rem; margin: 0; }
+      h2 { font-size: 1rem; }
+      .bar { min-height: 2.5rem; margin-top: 0.75rem; }
+      textarea { box-sizing: border-box; width: 100%; padding: 0.75rem; font: 1rem/1.5 ui-monospace, monospace; }
+      #editor { height: 50vh; }
+      #drafts textarea { height: 8rem; margin-bottom: 0.5rem; }
+      #notice { min-height: 1.5em; }
+      button { font: inherit; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>OT Playground</h1>
+      <a href="/" target="_blank" rel="noopener">Open another editor in a new tab</a>
+    </header>
+    <div class="bar">
+      <span id="status" role="status">Connecting…</span>
+      <span id="revision"></span>
+      <button id="reconnect" type="button" hidden>Reconnect</button>
+    </div>
+    <textarea id="editor" aria-label="Shared document" autocomplete="off" spellcheck="false" readonly></textarea>
+    <p id="notice" role="alert"></p>
+    <section id="drafts" hidden>
+      <h2>Your unsynced copy</h2>
+      <p>These edits may not have reached the server. Copy anything you need before dismissing.</p>
+      <div id="draft-list"></div>
+      <button id="dismiss" type="button">Dismiss</button>
+    </section>
+
+    <script src="/collab.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const editor = $('editor');
+      let socket = null;
+      let client = null; // null until the welcome message arrives
+      let composing = false;
+      let inbox = []; // server messages held back during IME composition
+
+      const showStatus = () => {
+        $('status').textContent = client.synchronized()
+          ? 'Connected, all changes synced'
+          : 'Connected, syncing…';
+        $('revision').textContent = `Revision ${client.revision()}`;
+      };
+
+      const send = (outgoing) => {
+        if (outgoing !== null) socket.send(outgoing);
+      };
+
+      // Turn whatever the browser did to the textarea into deletes and inserts.
+      const syncLocalEdit = () => {
+        if (!client || composing) return;
+        const before = client.content();
+        const after = editor.value;
+        if (before === after) return;
+
+        // The caret ends up right after an edit, so the text beyond it is
+        // unchanged. This picks the right spot inside runs like "aaaa".
+        const shortest = Math.min(before.length, after.length);
+        const maxSuffix = Math.min(shortest, after.length - editor.selectionEnd);
+        let suffix = 0;
+        while (
+          suffix < maxSuffix &&
+          before[before.length - 1 - suffix] === after[after.length - 1 - suffix]
+        ) suffix++;
+        let start = 0;
+        while (start < shortest - suffix && before[start] === after[start]) start++;
+
+        const typed = after.slice(start, after.length - suffix);
+        const inserted = typed.replace(/[^\x20-\x7e\n\t]/g, '');
+
+        for (let n = before.length - suffix - start; n > 0; n--) send(client.delete(start));
+        for (let i = 0; i < inserted.length; i++) send(client.insert(start + i, inserted[i]));
+
+        if (inserted !== typed) {
+          editor.value = client.content();
+          const caret = start + inserted.length;
+          editor.setSelectionRange(caret, caret);
+          $('notice').textContent =
+            'Some characters were left out. Only plain ASCII text, tabs and line breaks are supported.';
+        } else {
+          $('notice').textContent = '';
+        }
+        showStatus();
+      };
+
+      const receive = (raw) => {
+        const { selectionStart, selectionEnd, selectionDirection, scrollTop } = editor;
+        send(client.receive(raw));
+        const content = client.content();
+        if (editor.value !== content) {
+          const selecting = selectionStart !== selectionEnd;
+          editor.value = content;
+          // Safari focuses the textarea when its selection is set.
+          if (document.activeElement === editor) {
+            editor.setSelectionRange(
+              client.shiftIndex(selectionStart, selecting),
+              client.shiftIndex(selectionEnd, false),
+              selectionDirection,
+            );
+          }
+          editor.scrollTop = scrollTop;
+        }
+        showStatus();
+      };
+
+      // Stop editing, and keep a copy of the text if any of it is unsynced.
+      const stop = (reason) => {
+        if (client) {
+          composing = false;
+          syncLocalEdit();
+        }
+        const unsynced = client !== null && !client.synchronized();
+        if (unsynced) {
+          const draft = document.createElement('textarea');
+          draft.readOnly = true;
+          draft.value = client.content();
+          draft.setAttribute('aria-label', 'Unsynced copy');
+          $('draft-list').append(draft);
+          $('drafts').hidden = false;
+        }
+        const old = socket;
+        socket = null;
+        client = null;
+        inbox = [];
+        old.close();
+        editor.readOnly = true;
+        $('status').textContent = 'Disconnected';
+        $('notice').textContent = unsynced
+          ? `${reason} Your text is saved below.`
+          : reason;
+        $('reconnect').hidden = false;
+      };
+
+      const handleMessage = (raw) => {
+        try {
+          if (client) {
+            receive(raw);
+          } else {
+            client = Collab.fromWelcome(raw);
+            editor.value = client.content();
+            editor.readOnly = false;
+            showStatus();
+          }
+        } catch (error) {
+          console.error(error);
+          stop(`Editing stopped: ${error.message}.`);
+        }
+      };
+
+      const connect = () => {
+        $('reconnect').hidden = true;
+        $('status').textContent = 'Connecting…';
+        $('revision').textContent = '';
+        $('notice').textContent = '';
+        const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+        const ws = new WebSocket(`${scheme}://${location.host}/ws`);
+        socket = ws;
+        ws.onmessage = ({ data }) => {
+          if (ws !== socket) return;
+          if (composing) inbox.push(data);
+          else handleMessage(data);
+        };
+        ws.onclose = () => {
+          if (ws === socket) stop('The connection to the server was lost.');
+        };
+      };
+
+      editor.addEventListener('input', syncLocalEdit);
+      editor.addEventListener('compositionstart', () => { composing = true; });
+      editor.addEventListener('compositionend', () => {
+        composing = false;
+        syncLocalEdit();
+        const held = inbox;
+        inbox = [];
+        for (const raw of held) if (socket) handleMessage(raw);
+      });
+      $('reconnect').addEventListener('click', connect);
+      $('dismiss').addEventListener('click', () => {
+        $('draft-list').replaceChildren();
+        $('drafts').hidden = true;
+      });
+      window.addEventListener('beforeunload', (event) => {
+        if ((client && !client.synchronized()) || !$('drafts').hidden) event.preventDefault();
+      });
+
+      connect();
+    </script>
+  </body>
+</html>
