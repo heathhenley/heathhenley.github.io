@@ -17,7 +17,16 @@
  (name server)
  (synopsis "A short synopsis")
  (description "A longer description")
- (depends ocaml (alcotest :with-test) dream lwt yojson ppx_deriving_yojson)
+ (depends
+  ocaml
+  (alcotest :with-test)
+  dream
+  lwt
+  yojson
+  ppx_deriving_yojson
+  js_of_ocaml
+  js_of_ocaml-compiler
+  js_of_ocaml-ppx)
  (tags
   ("add topics" "to describe" your project)))
 
