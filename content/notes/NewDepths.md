@@ -13,7 +13,7 @@ became available in NOAA's db (crowdsourced bathymetry and NOS multibeam data).
 
 I mostly made it to for my own use and to learn to play around with HTMX, etc -
 this was a toy project where I first used it and later was able to decide about
-using it in a real [client project]((/posts/the-fish-app/)) along with alpine to add some
+using it in a real [client project](/posts/the-fish-app/) along with alpine to add some
 interactivity without going full react (wow I can't believe how much none of
 this stuff I cared about doesn't really matter anymore). 
 
