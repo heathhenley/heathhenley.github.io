@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!dune-project
+!dune-workspace
+!bin
+!browser
+!lib
+!public
