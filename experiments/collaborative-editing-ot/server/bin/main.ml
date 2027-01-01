@@ -56,12 +56,22 @@ let handle_msg client msg =
           in
           broadcast (Protocol.encode_server_msg resp))
 
-let rec recv_loop client =
+(* Each connection may send [burst] messages at once, then [rate] a second.
+   Extra messages wait their turn instead of being dropped, so no edit is lost. *)
+let rate = 50.
+let burst = 500.
+
+(* [paid_until] moves 1/rate ahead per message, and may lead by burst/rate. *)
+let rec recv_loop ?(paid_until = 0.) client =
   Lwt.bind (Dream.receive client.ws) (function
     | None -> Lwt.return_unit
     | Some msg ->
-        handle_msg client msg;
-        recv_loop client)
+        let now = Unix.gettimeofday () in
+        let paid_until = Float.max now paid_until +. (1. /. rate) in
+        let delay = Float.max 0. (paid_until -. now -. (burst /. rate)) in
+        Lwt.bind (Lwt_unix.sleep delay) (fun () ->
+            handle_msg client msg;
+            recv_loop ~paid_until client))
 
 let send_loop client outgoing =
   Lwt_stream.iter_s (Dream.send client.ws) outgoing
